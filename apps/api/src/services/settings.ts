@@ -4,7 +4,7 @@ import { optional } from './serialize.js';
 
 export const DEFAULT_SETTINGS = {
   venueName: 'Mi local',
-  primaryColor: '#ea580c',
+  primaryColor: '#c2410c',
   currency: 'EUR',
   timezone: 'Europe/Madrid',
   defaultLocale: 'es' as Locale,

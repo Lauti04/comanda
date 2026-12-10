@@ -458,7 +458,7 @@ export const DEMO_TABLES = Array.from({ length: 12 }, (_, i) => ({
 
 export const DEMO_SETTINGS = {
   venueName: 'Comanda Burger & Kebab',
-  primaryColor: '#ea580c',
+  primaryColor: '#c2410c',
   currency: 'EUR',
   timezone: 'Europe/Madrid',
   defaultLocale: 'es' as const,
