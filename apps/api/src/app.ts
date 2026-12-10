@@ -2,6 +2,7 @@ import { APP_NAME } from '@comanda/shared';
 import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import { eventsRouter } from './routes/events.js';
 import { createOrdersRouter } from './routes/orders.js';
 import { publicRouter } from './routes/public.js';
 
@@ -31,6 +32,7 @@ export function createApp(options: AppOptions = {}) {
     '/api/orders',
     createOrdersRouter({ maxOrdersPerMinute: options.maxOrdersPerMinute ?? 30 }),
   );
+  app.use('/api/events', eventsRouter);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);
