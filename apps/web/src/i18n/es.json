@@ -45,5 +45,66 @@
   },
   "notFound": {
     "title": "Página no encontrada"
+  },
+  "menu": {
+    "table": "Mesa {{number}}",
+    "categories": "Categorías",
+    "soldOut": "Agotado",
+    "closedBanner": "El local no está aceptando pedidos en este momento.",
+    "allergens": "Alérgenos",
+    "noAllergens": "Sin alérgenos declarados",
+    "required": "Obligatorio",
+    "chooseOne": "Elegí 1",
+    "chooseRange": "Elegí entre {{min}} y {{max}}",
+    "chooseExactly": "Elegí {{count}}",
+    "chooseUpTo": "Opcional · hasta {{max}}",
+    "missing": "Elegí una opción en «{{group}}»",
+    "addToCart": "Agregar · {{price}}",
+    "close": "Cerrar",
+    "quantity": "Cantidad",
+    "decrease": "Uno menos",
+    "increase": "Uno más",
+    "empty": "La carta está vacía por ahora.",
+    "added": "{{name}} agregado al pedido",
+    "openProduct": "Ver {{name}}"
+  },
+  "cart": {
+    "title": "Tu pedido",
+    "empty": "Todavía no agregaste nada.",
+    "emptyHint": "Tocá un producto para empezar.",
+    "view": "Ver pedido",
+    "total": "Total",
+    "items_one": "{{count}} producto",
+    "items_other": "{{count}} productos",
+    "remove": "Quitar {{name}}",
+    "unavailable": "Ya no está disponible",
+    "removeUnavailable": "Quitá los productos no disponibles para continuar.",
+    "checkout": "Revisar y enviar"
+  },
+  "table": {
+    "notFoundTitle": "Esta mesa no existe",
+    "notFoundText": "Puede que el QR sea antiguo o esté mal escaneado. Pedile ayuda al personal del local."
+  },
+  "allergens": {
+    "gluten": "Gluten",
+    "crustaceans": "Crustáceos",
+    "eggs": "Huevo",
+    "fish": "Pescado",
+    "peanuts": "Cacahuetes",
+    "soybeans": "Soja",
+    "milk": "Lácteos",
+    "nuts": "Frutos de cáscara",
+    "celery": "Apio",
+    "mustard": "Mostaza",
+    "sesame": "Sésamo",
+    "sulphites": "Sulfitos",
+    "lupin": "Altramuces",
+    "molluscs": "Moluscos"
+  },
+  "tags": {
+    "vegan": "Vegano",
+    "vegetarian": "Vegetariano",
+    "spicy": "Picante",
+    "new": "Nuevo"
   }
 }

@@ -17,18 +17,18 @@ export function VenueBrand({
     .join('');
 
   return (
-    <span className={cn('inline-flex items-center gap-3', className)}>
+    <span className={cn('inline-flex min-w-0 items-center gap-3', className)}>
       {settings.logoUrl ? (
-        <img src={settings.logoUrl} alt="" className="size-10 rounded-xl object-cover" />
+        <img src={settings.logoUrl} alt="" className="size-10 shrink-0 rounded-xl object-cover" />
       ) : (
         <span
           aria-hidden
-          className="grid size-10 place-items-center rounded-xl bg-brand text-sm font-bold text-brand-contrast"
+          className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-sm font-bold text-brand-contrast"
         >
           {initials}
         </span>
       )}
-      <span className="font-bold tracking-tight">{settings.venueName}</span>
+      <span className="truncate font-bold tracking-tight">{settings.venueName}</span>
     </span>
   );
 }

@@ -45,5 +45,66 @@
   },
   "notFound": {
     "title": "Page not found"
+  },
+  "menu": {
+    "table": "Table {{number}}",
+    "categories": "Categories",
+    "soldOut": "Sold out",
+    "closedBanner": "We're not taking orders right now.",
+    "allergens": "Allergens",
+    "noAllergens": "No allergens declared",
+    "required": "Required",
+    "chooseOne": "Choose 1",
+    "chooseRange": "Choose {{min}} to {{max}}",
+    "chooseExactly": "Choose {{count}}",
+    "chooseUpTo": "Optional · up to {{max}}",
+    "missing": "Choose an option in “{{group}}”",
+    "addToCart": "Add · {{price}}",
+    "close": "Close",
+    "quantity": "Quantity",
+    "decrease": "One less",
+    "increase": "One more",
+    "empty": "The menu is empty for now.",
+    "added": "{{name}} added to your order",
+    "openProduct": "View {{name}}"
+  },
+  "cart": {
+    "title": "Your order",
+    "empty": "You haven't added anything yet.",
+    "emptyHint": "Tap a product to get started.",
+    "view": "View order",
+    "total": "Total",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "remove": "Remove {{name}}",
+    "unavailable": "No longer available",
+    "removeUnavailable": "Remove unavailable items to continue.",
+    "checkout": "Review and send"
+  },
+  "table": {
+    "notFoundTitle": "This table doesn't exist",
+    "notFoundText": "The QR code may be old or misread. Please ask a member of staff for help."
+  },
+  "allergens": {
+    "gluten": "Gluten",
+    "crustaceans": "Crustaceans",
+    "eggs": "Eggs",
+    "fish": "Fish",
+    "peanuts": "Peanuts",
+    "soybeans": "Soya",
+    "milk": "Milk",
+    "nuts": "Tree nuts",
+    "celery": "Celery",
+    "mustard": "Mustard",
+    "sesame": "Sesame",
+    "sulphites": "Sulphites",
+    "lupin": "Lupin",
+    "molluscs": "Molluscs"
+  },
+  "tags": {
+    "vegan": "Vegan",
+    "vegetarian": "Vegetarian",
+    "spicy": "Spicy",
+    "new": "New"
   }
 }
