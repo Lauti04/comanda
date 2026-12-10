@@ -2,6 +2,15 @@ import { z } from 'zod';
 import { LOCALES, SERVICE_TYPES } from '../constants.js';
 import { imageUrlSchema, uniqueArray } from './common.js';
 
+function isValidTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const settingsInputSchema = z.object({
   venueName: z.string().trim().min(1).max(60),
   logoUrl: imageUrlSchema.optional(),
@@ -9,6 +18,8 @@ export const settingsInputSchema = z.object({
     .string()
     .regex(/^#[0-9a-f]{6}$/i, 'Usá un color hexadecimal, por ejemplo #ea580c'),
   currency: z.string().regex(/^[A-Z]{3}$/, 'Código de moneda ISO, por ejemplo EUR'),
+  /** Zona horaria del local: define cuándo empieza el "día" para numerar los pedidos. */
+  timezone: z.string().refine(isValidTimeZone, 'Zona horaria inválida, por ejemplo Europe/Madrid'),
   defaultLocale: z.enum(LOCALES),
   acceptingOrders: z.boolean(),
   serviceTypes: uniqueArray(z.enum(SERVICE_TYPES)).min(1),

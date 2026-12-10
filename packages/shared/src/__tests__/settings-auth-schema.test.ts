@@ -6,6 +6,7 @@ const settings = {
   venueName: 'Comanda Burger & Kebab',
   primaryColor: '#ea580c',
   currency: 'EUR',
+  timezone: 'Europe/Madrid',
   defaultLocale: 'es',
   acceptingOrders: true,
   serviceTypes: ['dine_in', 'takeaway'],
@@ -22,6 +23,7 @@ describe('settingsInputSchema', () => {
   it.each([
     ['color sin #', { primaryColor: 'ea580c' }],
     ['moneda en minúsculas', { currency: 'eur' }],
+    ['zona horaria inventada', { timezone: 'Europe/Atlantis' }],
     ['sin tipos de servicio', { serviceTypes: [] }],
     ['aviso del tótem después del reinicio', { kiosk: { idleSeconds: 30, warningSeconds: 40 } }],
     ['enlace de reseña que no es http', { reviewUrl: 'ftp://example.com' }],

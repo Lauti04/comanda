@@ -37,3 +37,8 @@ export function nextStatus(status: OrderStatus): OrderStatus | null {
 export function isActiveStatus(status: OrderStatus): boolean {
   return (ACTIVE_ORDER_STATUSES as readonly OrderStatus[]).includes(status);
 }
+
+/** Número de retiro tal como se muestra en pantallas y tickets: 42 → "042". */
+export function formatOrderNumber(number: number): string {
+  return String(number).padStart(3, '0');
+}

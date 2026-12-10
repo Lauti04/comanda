@@ -1,5 +1,6 @@
-import type { Allergen, Locale, ProductTag, ServiceType } from './constants.js';
+import type { Allergen, Locale, OrderChannel, ProductTag, ServiceType } from './constants.js';
 import type { LocalizedText } from './i18n.js';
+import type { OrderStatus } from './order-status.js';
 import type { PricingProduct } from './pricing.js';
 
 /**
@@ -46,4 +47,49 @@ export interface TableInfo {
 
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
+}
+
+export interface OrderLineDto {
+  productId: string;
+  name: LocalizedText;
+  quantity: number;
+  unitPriceCents: number;
+  selections: { groupName: LocalizedText; optionName: LocalizedText; priceDeltaCents: number }[];
+  lineTotalCents: number;
+}
+
+export interface OrderDto {
+  id: string;
+  /** Número de retiro del día (1, 2, 3…). Se muestra con formatOrderNumber. */
+  number: number;
+  businessDate: string;
+  channel: OrderChannel;
+  serviceType: ServiceType;
+  tableNumber?: number;
+  items: OrderLineDto[];
+  totalCents: number;
+  status: OrderStatus;
+  statusHistory: { status: OrderStatus; at: string }[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Respuesta al crear un pedido: el token permite seguirlo sin login. */
+export interface CreateOrderResponse {
+  order: OrderDto;
+  trackingToken: string;
+}
+
+/** Lo que muestra la pantalla de retiro: solo números, nada más. */
+export interface BoardResponse {
+  preparing: number[];
+  ready: number[];
+}
+
+/** Evento público (pantalla de retiro y seguimiento): sin contenido del pedido. */
+export interface PublicOrderEvent {
+  type: 'order.created' | 'order.updated';
+  id: string;
+  number: number;
+  status: OrderStatus;
 }
