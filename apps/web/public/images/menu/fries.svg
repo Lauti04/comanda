@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#fffaea"/>
+      <stop offset="1" stop-color="#fdf0c2"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <ellipse cx="200" cy="262" rx="120" ry="14" fill="#000" opacity=".08"/>
+  <rect x="132" y="110" width="11" height="60" rx="3" fill="#f6c638" transform="rotate(-12 132 170)"/><rect x="146" y="103" width="11" height="67" rx="3" fill="#f6c638" transform="rotate(11 146 170)"/><rect x="160" y="96" width="11" height="74" rx="3" fill="#f6c638" transform="rotate(10 160 170)"/><rect x="174" y="89" width="11" height="81" rx="3" fill="#f6c638" transform="rotate(9 174 170)"/><rect x="188" y="82" width="11" height="88" rx="3" fill="#f6c638" transform="rotate(8 188 170)"/><rect x="202" y="105" width="11" height="65" rx="3" fill="#f6c638" transform="rotate(7 202 170)"/><rect x="216" y="98" width="11" height="72" rx="3" fill="#f6c638" transform="rotate(6 216 170)"/><rect x="230" y="91" width="11" height="79" rx="3" fill="#f6c638" transform="rotate(5 230 170)"/><rect x="244" y="84" width="11" height="86" rx="3" fill="#f6c638" transform="rotate(4 244 170)"/><rect x="258" y="107" width="11" height="63" rx="3" fill="#f6c638" transform="rotate(3 258 170)"/>
+  <path d="M120 140 h160 l-18 118 h-124 z" fill="#d8432f"/>
+  <path d="M120 140 q80 30 160 0" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="10"/>
+  <circle cx="200" cy="200" r="22" fill="#fff" opacity=".9"/>
+  <path d="M190 200 l8 8 14 -16" stroke="#d8432f" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>

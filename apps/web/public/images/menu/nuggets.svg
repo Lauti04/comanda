@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#fffaea"/>
+      <stop offset="1" stop-color="#fdf0c2"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <ellipse cx="200" cy="262" rx="120" ry="14" fill="#000" opacity=".08"/>
+  <path d="M100 190 h200 l-14 64 h-172 z" fill="#f6c638"/>
+  <path d="M124 170 q-4 -22 20 -24 q26 -6 32 14 q8 22 -14 28 q-30 8 -38 -18z" fill="#d48a33"/><circle cx="146" cy="166" r="3" fill="#b06a1f"/><path d="M174 160 q-4 -22 20 -24 q26 -6 32 14 q8 22 -14 28 q-30 8 -38 -18z" fill="#d48a33"/><circle cx="196" cy="156" r="3" fill="#b06a1f"/><path d="M224 172 q-4 -22 20 -24 q26 -6 32 14 q8 22 -14 28 q-30 8 -38 -18z" fill="#d48a33"/><circle cx="246" cy="168" r="3" fill="#b06a1f"/><path d="M149 205 q-4 -22 20 -24 q26 -6 32 14 q8 22 -14 28 q-30 8 -38 -18z" fill="#d48a33"/><circle cx="171" cy="201" r="3" fill="#b06a1f"/><path d="M202 208 q-4 -22 20 -24 q26 -6 32 14 q8 22 -14 28 q-30 8 -38 -18z" fill="#d48a33"/><circle cx="224" cy="204" r="3" fill="#b06a1f"/><path d="M104 210 q-4 -22 20 -24 q26 -6 32 14 q8 22 -14 28 q-30 8 -38 -18z" fill="#d48a33"/><circle cx="126" cy="206" r="3" fill="#b06a1f"/><path d="M246 212 q-4 -22 20 -24 q26 -6 32 14 q8 22 -14 28 q-30 8 -38 -18z" fill="#d48a33"/><circle cx="268" cy="208" r="3" fill="#b06a1f"/>
+  <path d="M100 190 h200" stroke="#e0b028" stroke-width="8"/>
+</svg>

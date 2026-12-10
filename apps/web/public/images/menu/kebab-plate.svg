@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#fff4ea"/>
+      <stop offset="1" stop-color="#f8e3cf"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <ellipse cx="200" cy="262" rx="120" ry="14" fill="#000" opacity=".08"/>
+  <ellipse cx="200" cy="170" rx="150" ry="92" fill="#fff"/>
+  <ellipse cx="200" cy="170" rx="118" ry="70" fill="#f4f1ea"/>
+  <rect x="120" y="140" width="11" height="60" rx="3" fill="#f6c638" transform="rotate(-12 120 200)"/><rect x="134" y="133" width="11" height="67" rx="3" fill="#f6c638" transform="rotate(11 134 200)"/><rect x="148" y="126" width="11" height="74" rx="3" fill="#f6c638" transform="rotate(10 148 200)"/><rect x="162" y="119" width="11" height="81" rx="3" fill="#f6c638" transform="rotate(9 162 200)"/><rect x="176" y="112" width="11" height="88" rx="3" fill="#f6c638" transform="rotate(8 176 200)"/><rect x="190" y="135" width="11" height="65" rx="3" fill="#f6c638" transform="rotate(7 190 200)"/><path d="M200 130 q50 -10 80 20 q10 30 -30 44 q-40 10 -60 -14z" fill="#a0522d"/>
+  <circle cx="160" cy="210" r="14" fill="#6fbf4a"/><circle cx="186" cy="222" r="12" fill="#e04a3a"/>
+  <path d="M214 150 q30 10 50 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>
