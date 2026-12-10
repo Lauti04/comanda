@@ -38,7 +38,7 @@ export function mockApi(responses: Record<string, unknown> = {}) {
 }
 
 /** Renderiza la app completa en una ruta, con un QueryClient nuevo para cada test. */
-export function renderRoute(path: string, { locale = 'es' as const } = {}) {
+export function renderRoute(path: string, { locale = 'es' }: { locale?: 'es' | 'en' } = {}) {
   setLocale(locale); // como si el usuario lo hubiera elegido: jsdom simula un navegador en inglés
   const client = createQueryClient();
   client.setDefaultOptions({ queries: { retry: false } });
