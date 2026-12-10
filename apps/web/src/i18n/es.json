@@ -106,5 +106,45 @@
     "vegetarian": "Vegetariano",
     "spicy": "Picante",
     "new": "Nuevo"
+  },
+  "checkout": {
+    "title": "Confirmá tu pedido",
+    "payAtVenue": "Pagás en el local, al terminar.",
+    "send": "Enviar pedido · {{price}}",
+    "sending": "Enviando…",
+    "keepOrdering": "Seguir pidiendo",
+    "errors": {
+      "INVALID_ITEM": "Algo de tu pedido ya no está disponible. Revisalo y volvé a intentar.",
+      "ORDERS_CLOSED": "El local dejó de aceptar pedidos por ahora.",
+      "TOO_MANY_REQUESTS": "Demasiados intentos seguidos. Esperá un momento.",
+      "TABLE_NOT_FOUND": "Esta mesa ya no está activa. Pedí ayuda al personal.",
+      "generic": "No pudimos enviar el pedido. Intentá de nuevo."
+    }
+  },
+  "order": {
+    "yourNumber": "Tu número",
+    "live": "Se actualiza solo",
+    "status": {
+      "received": "Recibido",
+      "preparing": "En preparación",
+      "ready": "Listo",
+      "completed": "Entregado",
+      "cancelled": "Cancelado"
+    },
+    "message": {
+      "received": "Tu pedido llegó a cocina.",
+      "preparing": "Lo estamos preparando.",
+      "ready_dine_in": "¡Listo! Te lo llevamos a la mesa.",
+      "ready_takeaway": "¡Listo! Retiralo en el mostrador con tu número.",
+      "completed": "¡Buen provecho!",
+      "cancelled": "El pedido se canceló. Consultá con el personal."
+    },
+    "progress": "Estado del pedido",
+    "details": "Detalle",
+    "orderMore": "Pedir algo más",
+    "review": "¿Qué tal todo? Dejanos tu reseña",
+    "notFoundTitle": "No encontramos este pedido",
+    "notFoundText": "Un pedido solo se puede seguir desde el dispositivo en el que se hizo.",
+    "readyTitle": "#{{number}} listo"
   }
 }

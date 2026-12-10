@@ -106,5 +106,45 @@
     "vegetarian": "Vegetarian",
     "spicy": "Spicy",
     "new": "New"
+  },
+  "checkout": {
+    "title": "Confirm your order",
+    "payAtVenue": "You pay at the venue when you finish.",
+    "send": "Send order · {{price}}",
+    "sending": "Sending…",
+    "keepOrdering": "Keep ordering",
+    "errors": {
+      "INVALID_ITEM": "Something in your order is no longer available. Please review it and try again.",
+      "ORDERS_CLOSED": "We've stopped taking orders for now.",
+      "TOO_MANY_REQUESTS": "Too many attempts in a row. Please wait a moment.",
+      "TABLE_NOT_FOUND": "This table is no longer active. Please ask a member of staff.",
+      "generic": "We couldn't send your order. Please try again."
+    }
+  },
+  "order": {
+    "yourNumber": "Your number",
+    "live": "Updates automatically",
+    "status": {
+      "received": "Received",
+      "preparing": "Preparing",
+      "ready": "Ready",
+      "completed": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "message": {
+      "received": "Your order has reached the kitchen.",
+      "preparing": "We're preparing it.",
+      "ready_dine_in": "Ready! We'll bring it to your table.",
+      "ready_takeaway": "Ready! Pick it up at the counter with your number.",
+      "completed": "Enjoy your meal!",
+      "cancelled": "Your order was cancelled. Please ask a member of staff."
+    },
+    "progress": "Order status",
+    "details": "Details",
+    "orderMore": "Order something else",
+    "review": "How was everything? Leave us a review",
+    "notFoundTitle": "We couldn't find this order",
+    "notFoundText": "An order can only be tracked from the device it was placed on.",
+    "readyTitle": "#{{number}} ready"
   }
 }

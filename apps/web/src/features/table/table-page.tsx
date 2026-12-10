@@ -1,9 +1,10 @@
 import { QrCode } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { ButtonLink } from '../../components/ui/button';
 import { FullPageError, FullPageLoader } from '../../components/ui/full-page-state';
 import { ApiError } from '../../lib/api';
+import { saveTrackedOrder } from '../../lib/order-tracking';
 import { useTable } from '../../lib/queries';
 import { MenuScreen } from '../menu/menu-screen';
 
@@ -12,6 +13,7 @@ export function TablePage() {
   const { t } = useTranslation();
   const { code = '' } = useParams();
   const table = useTable(code);
+  const navigate = useNavigate();
 
   if (table.isPending) return <FullPageLoader />;
   if (table.isError) {
@@ -34,14 +36,24 @@ export function TablePage() {
     );
   }
 
+  const tableLabel = t('menu.table', { number: table.data.number });
+
   return (
     <MenuScreen
       scope={`table:${code}`}
       headerExtra={
         <span className="shrink-0 rounded-full bg-brand-soft px-3 py-1 text-sm font-bold text-brand">
-          {t('menu.table', { number: table.data.number })}
+          {tableLabel}
         </span>
       }
+      checkout={{
+        contextLabel: tableLabel,
+        toOrder: (items) => ({ channel: 'qr', serviceType: 'dine_in', tableCode: code, items }),
+        onPlaced: ({ order, trackingToken }) => {
+          saveTrackedOrder({ id: order.id, token: trackingToken, tableCode: code });
+          navigate(`/order/${order.id}`);
+        },
+      }}
     />
   );
 }

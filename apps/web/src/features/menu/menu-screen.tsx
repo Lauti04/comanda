@@ -1,4 +1,10 @@
-import { localize, type MenuProduct } from '@comanda/shared';
+import {
+  localize,
+  type CreateOrderInput,
+  type CreateOrderResponse,
+  type MenuProduct,
+  type OrderItemInput,
+} from '@comanda/shared';
 import { CircleCheck, Store } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +18,8 @@ import { CartBar } from '../cart/cart-bar';
 import { CartPanel } from '../cart/cart-panel';
 import { useCartStore } from '../cart/cart-store';
 import { summarizeCart } from '../cart/cart-summary';
+import { CheckoutDialog } from '../checkout/checkout-dialog';
+import { usePlaceOrder } from '../checkout/use-place-order';
 import { CategoryNav } from './category-nav';
 import { ProductCard } from './product-card';
 import { ProductDialog, type AddToCartInput } from './product-dialog';
@@ -24,15 +32,23 @@ import { useActiveSection } from './use-active-section';
  * - Celular/tablet: categorías en chips arriba, productos en 1–2 columnas, carrito en barra abajo.
  * - PC (lg+): categorías a la izquierda, productos al centro, carrito fijo a la derecha.
  */
+export interface CheckoutConfig {
+  /** Se muestra en la confirmación, por ejemplo "Mesa 4". */
+  contextLabel: string;
+  /** Completa el pedido con lo que depende del contexto (canal, mesa, tipo de servicio). */
+  toOrder: (items: OrderItemInput[]) => CreateOrderInput;
+  onPlaced: (response: CreateOrderResponse) => void;
+}
+
 export function MenuScreen({
   scope,
   headerExtra,
-  onCheckout,
+  checkout,
 }: {
   /** Contexto del carrito: cambiarlo lo vacía (otra mesa, el tótem). */
   scope: string;
   headerExtra?: ReactNode;
-  onCheckout?: () => void;
+  checkout?: CheckoutConfig;
 }) {
   const { t } = useTranslation();
   const locale = useLocale();
@@ -41,6 +57,9 @@ export function MenuScreen({
   const lines = useCartStore((s) => s.lines);
   const setScope = useCartStore((s) => s.setScope);
   const add = useCartStore((s) => s.add);
+  const clearCart = useCartStore((s) => s.clear);
+  const placeOrder = usePlaceOrder();
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [openProduct, setOpenProduct] = useState<MenuProduct | null>(null);
   const [lastAdded, setLastAdded] = useState<string | null>(null);
 
@@ -70,6 +89,31 @@ export function MenuScreen({
     document
       .querySelector(`[data-category-id="${id}"]`)
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const onCheckout = checkout
+    ? () => {
+        placeOrder.reset();
+        setCheckoutOpen(true);
+      }
+    : undefined;
+
+  const confirmOrder = () => {
+    if (!checkout) return;
+    const items = summary.items
+      .filter((item) => item.ok)
+      .map(({ line }) => ({
+        productId: line.productId,
+        quantity: line.quantity,
+        selections: line.selections,
+      }));
+    placeOrder.mutate(checkout.toOrder(items), {
+      onSuccess: (response) => {
+        clearCart();
+        setCheckoutOpen(false);
+        checkout.onPlaced(response);
+      },
+    });
   };
 
   const handleAdd = (input: AddToCartInput) => {
@@ -167,6 +211,18 @@ export function MenuScreen({
       </div>
 
       <CartBar summary={summary} canOrder={canOrder} onCheckout={onCheckout} />
+
+      {checkout && (
+        <CheckoutDialog
+          open={checkoutOpen}
+          onClose={() => setCheckoutOpen(false)}
+          summary={summary}
+          context={checkout.contextLabel}
+          isSending={placeOrder.isPending}
+          error={placeOrder.error}
+          onConfirm={confirmOrder}
+        />
+      )}
 
       <ProductDialog
         product={openProduct}
