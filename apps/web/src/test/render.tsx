@@ -15,23 +15,33 @@ export const demoSettings: PublicSettings = {
   locales: ['es', 'en'],
   acceptingOrders: true,
   serviceTypes: ['dine_in', 'takeaway'],
+  reviewUrl: 'https://example.com/resena',
   kiosk: { idleSeconds: 60, warningSeconds: 15 },
 };
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
+/** Respuesta simulada dinámica: recibe la request y decide qué devolver. */
+export type MockHandler = (init: RequestInit | undefined) => { status?: number; body: unknown };
+
 /**
- * Simula la API: cada clave es una ruta y su valor la respuesta.
- * Las rutas que no están responden 404, como el servidor real.
+ * Simula la API: cada clave es "/ruta" (GET) o "POST /ruta", y su valor la respuesta
+ * o una función que la calcula. Lo que no está responde 404, como el servidor real.
  */
 export function mockApi(responses: Record<string, unknown> = {}) {
   const all: Record<string, unknown> = { '/api/public/settings': demoSettings, ...responses };
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input);
-    return path in all
-      ? json(all[path])
-      : json({ error: { code: 'NOT_FOUND', message: 'No existe' } }, 404);
+    const method = init?.method ?? 'GET';
+    const key = method === 'GET' ? path : `${method} ${path}`;
+    if (!(key in all)) return json({ error: { code: 'NOT_FOUND', message: 'No existe' } }, 404);
+    const value = all[key];
+    if (typeof value === 'function') {
+      const { status = 200, body } = (value as MockHandler)(init);
+      return json(body, status);
+    }
+    return json(value);
   });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
