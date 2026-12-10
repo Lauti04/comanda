@@ -59,7 +59,15 @@ export function toOrderDto(o: LeanOrder): OrderDto {
  * 2. busca cada producto en la carta y recalcula el precio con las reglas compartidas,
  * 3. asigna el número de retiro del día y avisa a cocina.
  */
-export async function createOrder(input: CreateOrderInput): Promise<CreateOrderResponse> {
+export async function createOrder(
+  input: CreateOrderInput,
+  { idempotencyKey }: { idempotencyKey?: string } = {},
+): Promise<{ response: CreateOrderResponse; created: boolean }> {
+  if (idempotencyKey) {
+    const previous = await findByIdempotencyKey(idempotencyKey);
+    if (previous) return { response: previous, created: false };
+  }
+
   const settings = await getSettings();
 
   if (!settings.acceptingOrders) {
@@ -83,23 +91,42 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   const trackingToken = randomBytes(16).toString('base64url');
   const now = new Date();
 
-  const created = await Order.create({
-    number,
-    businessDate: date,
-    channel: input.channel,
-    serviceType: input.serviceType,
-    tableNumber,
-    items: lines,
-    totalCents: calculateOrderTotal(lines),
-    status: 'received',
-    statusHistory: [{ status: 'received', at: now }],
-    trackingToken,
-  });
+  let created;
+  try {
+    created = await Order.create({
+      number,
+      businessDate: date,
+      channel: input.channel,
+      serviceType: input.serviceType,
+      tableNumber,
+      items: lines,
+      totalCents: calculateOrderTotal(lines),
+      status: 'received',
+      statusHistory: [{ status: 'received', at: now }],
+      trackingToken,
+      idempotencyKey,
+    });
+  } catch (error) {
+    // Dos envíos con la misma clave llegaron a la vez: gana el primero y el otro recibe ese pedido.
+    if (idempotencyKey && isDuplicateKeyError(error)) {
+      const previous = await findByIdempotencyKey(idempotencyKey);
+      if (previous) return { response: previous, created: false };
+    }
+    throw error;
+  }
 
   const order = toOrderDto(created.toObject());
   orderEvents.emit({ type: 'order.created', order });
-  return { order, trackingToken };
+  return { response: { order, trackingToken }, created: true };
 }
+
+async function findByIdempotencyKey(key: string): Promise<CreateOrderResponse | null> {
+  const order = await Order.findOne({ idempotencyKey: key }).select('+trackingToken').lean();
+  return order ? { order: toOrderDto(order), trackingToken: order.trackingToken } : null;
+}
+
+const isDuplicateKeyError = (error: unknown) =>
+  typeof error === 'object' && error !== null && (error as { code?: number }).code === 11000;
 
 async function priceItems(items: CreateOrderInput['items']): Promise<PricedLine[]> {
   const productIds = [...new Set(items.map((i) => i.productId))];

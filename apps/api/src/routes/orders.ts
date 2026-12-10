@@ -5,6 +5,9 @@ import { HttpError } from '../errors.js';
 import { parseParam, validateBody } from '../middleware/validate.js';
 import { createOrder, getTrackedOrder } from '../services/orders.js';
 
+/** Por ejemplo, un UUID generado por el navegador para cada intento de envío. */
+const IDEMPOTENCY_KEY = /^[\w-]{8,64}$/;
+
 export function createOrdersRouter(options: { maxOrdersPerMinute: number }) {
   const router = Router();
 
@@ -20,7 +23,13 @@ export function createOrdersRouter(options: { maxOrdersPerMinute: number }) {
   });
 
   router.post('/', orderLimiter, validateBody(createOrderSchema), async (req, res) => {
-    res.status(201).json(await createOrder(req.body));
+    const idempotencyKey = req.get('idempotency-key');
+    if (idempotencyKey !== undefined && !IDEMPOTENCY_KEY.test(idempotencyKey)) {
+      throw new HttpError(400, 'INVALID_IDEMPOTENCY_KEY', 'Idempotency-Key inválida');
+    }
+    const { response, created } = await createOrder(req.body, { idempotencyKey });
+    // 201 si se creó ahora; 200 si es la repetición de un envío anterior.
+    res.status(created ? 201 : 200).json(response);
   });
 
   // El token va en una cabecera y no en la URL: las URLs quedan en logs e historiales.

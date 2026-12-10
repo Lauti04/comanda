@@ -341,3 +341,43 @@ describe('businessDate', () => {
     expect(businessDate('America/Argentina/Buenos_Aires', lateNight)).toBe('2026-12-10');
   });
 });
+
+describe('Idempotency-Key', () => {
+  const send = (key: string) =>
+    request(app)
+      .post('/api/orders')
+      .set('Idempotency-Key', key)
+      .send(kioskOrder([menu.item()]));
+
+  it('repetir el mismo envío devuelve el mismo pedido sin duplicarlo', async () => {
+    const first = await send('intento-0001');
+    const retry = await send('intento-0001');
+
+    expect(first.status).toBe(201);
+    expect(retry.status).toBe(200);
+    expect(retry.body.order.id).toBe(first.body.order.id);
+    expect(retry.body.trackingToken).toBe(first.body.trackingToken);
+    expect(await Order.countDocuments()).toBe(1);
+  });
+
+  it('dos envíos simultáneos con la misma clave crean un solo pedido', async () => {
+    const results = await Promise.all([send('intento-0002'), send('intento-0002')]);
+
+    expect(new Set(results.map((r) => r.body.order.id)).size).toBe(1);
+    expect(await Order.countDocuments()).toBe(1);
+  });
+
+  it('claves distintas crean pedidos distintos', async () => {
+    await send('intento-0003');
+    await send('intento-0004');
+
+    expect(await Order.countDocuments()).toBe(2);
+  });
+
+  it('rechaza una clave con formato inválido', async () => {
+    const res = await send('x');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('INVALID_IDEMPOTENCY_KEY');
+  });
+});

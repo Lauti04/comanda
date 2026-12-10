@@ -49,12 +49,21 @@ const orderSchema = new Schema(
     },
     /** Secreto para seguir el pedido sin login. Nunca se devuelve en listados. */
     trackingToken: { type: String, required: true, select: false },
+    /**
+     * Clave que manda el cliente para que reintentar el mismo envío (doble toque, red lenta)
+     * no cree dos pedidos. Es opcional; el índice único solo aplica cuando existe.
+     */
+    idempotencyKey: { type: String, select: false },
   },
   { timestamps: true },
 );
 
 // Dos pedidos del mismo día nunca pueden tener el mismo número.
 orderSchema.index({ businessDate: 1, number: 1 }, { unique: true });
+orderSchema.index(
+  { idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } },
+);
 // Para la cocina: pedidos activos por orden de llegada.
 orderSchema.index({ status: 1, createdAt: 1 });
 
