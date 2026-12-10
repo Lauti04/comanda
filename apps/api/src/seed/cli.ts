@@ -7,6 +7,6 @@ const env = loadEnv();
 await connectDb(env.MONGODB_URI);
 const counts = await seedDemoData();
 console.log(
-  `Demo cargada: ${counts.categories} categorías, ${counts.products} productos, ${counts.tables} mesas.`,
+  `Demo cargada: ${counts.categories} categorías, ${counts.products} productos, ${counts.tables} mesas, ${counts.users} usuarios.`,
 );
 await disconnectDb();

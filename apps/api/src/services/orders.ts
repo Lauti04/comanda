@@ -230,3 +230,14 @@ export async function getBoard(now: Date = new Date()): Promise<BoardResponse> {
     ready: orders.filter((o) => o.status === 'ready').map((o) => o.number),
   };
 }
+
+/** Pedidos en curso para la cocina, del más antiguo al más nuevo. */
+export async function getActiveOrders(now: Date = new Date()): Promise<OrderDto[]> {
+  const orders = await Order.find({
+    status: { $in: ['received', 'preparing', 'ready'] },
+    createdAt: { $gte: new Date(now.getTime() - BOARD_WINDOW_MS) },
+  })
+    .sort({ createdAt: 1 })
+    .lean();
+  return orders.map(toOrderDto);
+}

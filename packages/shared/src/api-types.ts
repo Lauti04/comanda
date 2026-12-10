@@ -1,4 +1,11 @@
-import type { Allergen, Locale, OrderChannel, ProductTag, ServiceType } from './constants.js';
+import type {
+  Allergen,
+  Locale,
+  OrderChannel,
+  ProductTag,
+  ServiceType,
+  UserRole,
+} from './constants.js';
 import type { LocalizedText } from './i18n.js';
 import type { OrderStatus } from './order-status.js';
 import type { PricingProduct } from './pricing.js';
@@ -92,4 +99,23 @@ export interface PublicOrderEvent {
   id: string;
   number: number;
   status: OrderStatus;
+}
+
+/** Usuario con sesión iniciada (personal del local). */
+export interface SessionUser {
+  id: string;
+  email: string;
+  role: UserRole;
+}
+
+/** Pedidos en curso para la cocina, con el umbral para marcarlos como demorados. */
+export interface ActiveOrdersResponse {
+  orders: OrderDto[];
+  lateAfterMinutes: number;
+}
+
+/** Evento para el personal: lleva el pedido completo. */
+export interface StaffOrderEvent {
+  type: 'order.created' | 'order.updated';
+  order: OrderDto;
 }

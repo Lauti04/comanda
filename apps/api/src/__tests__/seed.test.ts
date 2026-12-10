@@ -2,7 +2,7 @@ import { productInputSchema, priceOrderItem, type MenuResponse } from '@comanda/
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
-import { Category } from '../models/index.js';
+import { Category, User } from '../models/index.js';
 import { DEMO_CATEGORIES } from '../seed/demo-data.js';
 import { seedDemoData, seedIfEmpty } from '../seed/seed.js';
 
@@ -12,7 +12,7 @@ describe('seed de la demo', () => {
   it('carga categorías, productos, mesas y configuración', async () => {
     const counts = await seedDemoData();
 
-    expect(counts).toEqual({ categories: 6, products: 23, tables: 12 });
+    expect(counts).toEqual({ categories: 6, products: 23, tables: 12, users: 2 });
 
     const settings = await request(app).get('/api/public/settings');
     expect(settings.body.venueName).toBe('Comanda Burger & Kebab');
@@ -65,5 +65,15 @@ describe('seed de la demo', () => {
       const result = priceOrderItem(product, { quantity: 1, selections });
       expect(result.ok, product.name.es).toBe(true);
     }
+  });
+});
+
+describe('usuarios de la demo', () => {
+  it('crea admin y cocina con contraseña hasheada', async () => {
+    await seedDemoData();
+
+    const users = await User.find().select('+passwordHash').lean();
+    expect(users.map((u) => u.role).sort()).toEqual(['admin', 'kitchen']);
+    expect(users.every((u) => u.passwordHash.startsWith('$2'))).toBe(true);
   });
 });

@@ -468,3 +468,9 @@ export const DEMO_SETTINGS = {
   kiosk: { idleSeconds: 60, warningSeconds: 15 },
   kitchen: { lateAfterMinutes: 10 },
 };
+
+/** Personal de la demo. Las contraseñas salen de la configuración (.env.example). */
+export const DEMO_USERS = [
+  { email: 'admin@comanda.demo', role: 'admin' },
+  { email: 'cocina@comanda.demo', role: 'kitchen' },
+] as const;

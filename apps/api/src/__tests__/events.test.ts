@@ -3,7 +3,7 @@ import type { PublicOrderEvent } from '@comanda/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
 import { orderEvents } from '../services/events.js';
-import { createCategory, createProduct } from './factories.js';
+import { createCategory, createProduct, loginAs } from './factories.js';
 
 /** Abre un servidor real en un puerto libre: SSE necesita una conexión HTTP de verdad. */
 async function startServer() {
@@ -83,5 +83,50 @@ describe('GET /api/events/public', () => {
 
     controller.abort();
     await expect.poll(() => orderEvents.listenerCount()).toBe(before);
+  });
+});
+
+describe('GET /api/events/staff', () => {
+  it('exige sesión', async () => {
+    const { server, baseUrl } = await startServer();
+    cleanup.push(() => server.close());
+
+    const res = await fetch(`${baseUrl}/api/events/staff`);
+
+    expect(res.status).toBe(401);
+  });
+
+  it('manda el pedido completo al personal', async () => {
+    const category = await createCategory();
+    const product = await createProduct(category._id);
+    const app = createApp();
+    const cookie = await loginAs(app, 'kitchen');
+    const server = app.listen(0);
+    await new Promise((resolve) => server.once('listening', resolve));
+    const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const controller = new AbortController();
+    cleanup.push(() => {
+      controller.abort();
+      server.closeAllConnections();
+      server.close();
+    });
+
+    const stream = await fetch(`${baseUrl}/api/events/staff`, {
+      headers: { Cookie: cookie },
+      signal: controller.signal,
+    });
+    const eventPromise = readEvent(stream.body!, 'order.created');
+    await fetch(`${baseUrl}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        channel: 'kiosk',
+        serviceType: 'takeaway',
+        items: [{ productId: String(product._id), quantity: 2 }],
+      }),
+    });
+
+    const event = (await eventPromise) as { order: { items: { quantity: number }[] } };
+    expect(event.order.items[0]!.quantity).toBe(2);
   });
 });
