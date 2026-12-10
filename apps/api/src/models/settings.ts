@@ -10,6 +10,7 @@ const settingsSchema = new Schema(
     logoUrl: String,
     primaryColor: { type: String, required: true },
     currency: { type: String, required: true },
+    timezone: { type: String, default: 'Europe/Madrid' },
     defaultLocale: { type: String, enum: LOCALES, required: true },
     acceptingOrders: { type: Boolean, default: true },
     serviceTypes: { type: [String], enum: SERVICE_TYPES, default: [...SERVICE_TYPES] },

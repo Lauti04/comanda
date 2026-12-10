@@ -1,7 +1,7 @@
-import { Category, Product, Settings, Table } from '../models/index.js';
+import { Category, Counter, Order, Product, Settings, Table } from '../models/index.js';
 import { DEMO_CATEGORIES, DEMO_SETTINGS, DEMO_TABLES } from './demo-data.js';
 
-/** Borra la carta, las mesas y la configuración, y carga la demo desde cero. */
+/** Borra la carta, las mesas, los pedidos y la configuración, y carga la demo desde cero. */
 export async function seedDemoData(): Promise<{
   categories: number;
   products: number;
@@ -12,6 +12,8 @@ export async function seedDemoData(): Promise<{
     Product.deleteMany({}),
     Table.deleteMany({}),
     Settings.deleteMany({}),
+    Order.deleteMany({}),
+    Counter.deleteMany({}),
   ]);
 
   await Settings.create({ key: 'main', ...DEMO_SETTINGS });

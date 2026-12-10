@@ -6,6 +6,7 @@ export const DEFAULT_SETTINGS = {
   venueName: 'Mi local',
   primaryColor: '#ea580c',
   currency: 'EUR',
+  timezone: 'Europe/Madrid',
   defaultLocale: 'es' as Locale,
   acceptingOrders: true,
   serviceTypes: ['dine_in', 'takeaway'] as ServiceType[],

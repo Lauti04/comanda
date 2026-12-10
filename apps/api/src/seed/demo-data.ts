@@ -460,6 +460,7 @@ export const DEMO_SETTINGS = {
   venueName: 'Comanda Burger & Kebab',
   primaryColor: '#ea580c',
   currency: 'EUR',
+  timezone: 'Europe/Madrid',
   defaultLocale: 'es' as const,
   acceptingOrders: true,
   serviceTypes: ['dine_in' as const, 'takeaway' as const],
