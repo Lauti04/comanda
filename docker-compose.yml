@@ -1,10 +1,11 @@
 # Por ahora solo Mongo para desarrollo. La API y la web se suman en el paso 14.
+# Se publica en el puerto 27018 del host para no chocar con otros Mongo locales en el 27017.
 services:
   mongo:
     image: mongo:8
     restart: unless-stopped
     ports:
-      - '27017:27017'
+      - '${MONGO_PORT:-27018}:27017'
     volumes:
       - mongo-data:/data/db
     healthcheck:
