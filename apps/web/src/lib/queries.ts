@@ -1,4 +1,4 @@
-import type { MenuResponse, PublicSettings, TableInfo } from '@comanda/shared';
+import type { MenuResponse, OrderDto, PublicSettings, TableInfo } from '@comanda/shared';
 import { QueryClient, useQuery } from '@tanstack/react-query';
 import { ApiError, apiFetch } from './api';
 
@@ -21,6 +21,7 @@ export const queryKeys = {
   settings: ['settings'] as const,
   menu: ['menu'] as const,
   table: (code: string) => ['table', code] as const,
+  order: (id: string) => ['order', id] as const,
 };
 
 export function useSettings() {
@@ -43,5 +44,18 @@ export function useTable(code: string) {
     queryKey: queryKeys.table(code),
     queryFn: () => apiFetch<TableInfo>(`/api/public/tables/${encodeURIComponent(code)}`),
     staleTime: Infinity,
+  });
+}
+
+/** Pedido propio, con el token de seguimiento. Se refresca cada 30 s por si se pierde un evento. */
+export function useTrackedOrderQuery(id: string, token: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.order(id),
+    queryFn: () =>
+      apiFetch<OrderDto>(`/api/orders/${encodeURIComponent(id)}`, {
+        headers: { 'X-Order-Token': token ?? '' },
+      }),
+    enabled: Boolean(token),
+    refetchInterval: 30_000,
   });
 }

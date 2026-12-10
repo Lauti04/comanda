@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router';
 import { LandingPage } from '../features/landing/landing-page';
+import { OrderPage } from '../features/order/order-page';
 import { TablePage } from '../features/table/table-page';
 import { RootLayout } from './root-layout';
 import { ComingSoonPage, NotFoundPage, RouteErrorPage } from './simple-pages';
@@ -19,10 +20,7 @@ export const routes: RouteObject[] = [
         path: 'kiosk',
         element: <ComingSoonPage title={(t) => t('landing.screens.kiosk.title')} />,
       },
-      {
-        path: 'order/:id',
-        element: <ComingSoonPage title={(t) => t('landing.screens.qr.title')} />,
-      },
+      { path: 'order/:id', element: <OrderPage /> },
       {
         path: 'kitchen',
         element: <ComingSoonPage title={(t) => t('landing.screens.kitchen.title')} />,
