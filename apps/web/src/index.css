@@ -1,1 +1,43 @@
 @import 'tailwindcss';
+
+/*
+ * Color de marca dinámico: --color-brand y --color-brand-contrast se reemplazan en tiempo de
+ * ejecución con el color que configuró el local (ver app/theme.ts). Las variantes se derivan
+ * con color-mix, así cualquier color sirve sin generar una paleta a mano.
+ */
+@theme {
+  --color-brand: #c2410c;
+  --color-brand-contrast: #ffffff;
+  --color-brand-soft: color-mix(in oklab, var(--color-brand) 10%, white);
+  --color-brand-muted: color-mix(in oklab, var(--color-brand) 25%, white);
+  --color-brand-strong: color-mix(in oklab, var(--color-brand) 82%, black);
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    /* Evita el zoom por doble toque en botones y el retraso de 300 ms en táctiles. */
+    touch-action: manipulation;
+  }
+
+  body {
+    @apply bg-stone-50 text-stone-900 antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
