@@ -1,0 +1,49 @@
+{
+  "common": {
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "back": "Volver",
+    "language": "Idioma",
+    "comingSoon": "Esta pantalla está en construcción.",
+    "goHome": "Ir al inicio"
+  },
+  "errors": {
+    "generic": "Algo salió mal.",
+    "network": "No hay conexión con el servidor. Revisá tu conexión e intentá de nuevo.",
+    "notFound": "Esta página no existe."
+  },
+  "landing": {
+    "eyebrow": "Proyecto de portfolio · demo en vivo",
+    "title": "Autopedido para cualquier restaurante",
+    "subtitle": "La carta por QR en el celular, un tótem para pedir en el local y una pantalla de cocina que recibe los pedidos al instante. Probá cada parte:",
+    "scanHint": "Escaneá con tu celular para pedir desde la mesa 1",
+    "open": "Abrir",
+    "screens": {
+      "qr": {
+        "title": "Carta por QR",
+        "description": "Lo que ve el cliente al escanear el QR de su mesa."
+      },
+      "kiosk": {
+        "title": "Tótem",
+        "description": "Autopedido en pantalla vertical, para comer aquí o para llevar."
+      },
+      "kitchen": {
+        "title": "Cocina",
+        "description": "Los pedidos llegan en vivo y se avanzan con un toque."
+      },
+      "board": {
+        "title": "Pantalla de retiro",
+        "description": "Los números en preparación y listos, para una TV del local."
+      },
+      "admin": {
+        "title": "Administración",
+        "description": "Carta, mesas con QR, pedidos y ajustes del local."
+      }
+    },
+    "credentials": "Usuarios de la demo",
+    "footer": "Hecho con React, Node.js, MongoDB y Zod."
+  },
+  "notFound": {
+    "title": "Página no encontrada"
+  }
+}

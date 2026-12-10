@@ -1,0 +1,49 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "back": "Back",
+    "language": "Language",
+    "comingSoon": "This screen is under construction.",
+    "goHome": "Go to home"
+  },
+  "errors": {
+    "generic": "Something went wrong.",
+    "network": "Can't reach the server. Check your connection and try again.",
+    "notFound": "This page doesn't exist."
+  },
+  "landing": {
+    "eyebrow": "Portfolio project · live demo",
+    "title": "Self-ordering for any restaurant",
+    "subtitle": "A QR menu on the customer's phone, an in-store ordering kiosk and a kitchen display that gets orders instantly. Try every part:",
+    "scanHint": "Scan with your phone to order from table 1",
+    "open": "Open",
+    "screens": {
+      "qr": {
+        "title": "QR menu",
+        "description": "What customers see after scanning their table's QR code."
+      },
+      "kiosk": {
+        "title": "Kiosk",
+        "description": "Vertical self-ordering screen, for eat in or take away."
+      },
+      "kitchen": {
+        "title": "Kitchen",
+        "description": "Orders arrive live and move forward with a tap."
+      },
+      "board": {
+        "title": "Pickup board",
+        "description": "Numbers being prepared and ready, for an in-store TV."
+      },
+      "admin": {
+        "title": "Admin",
+        "description": "Menu, tables with QR codes, orders and venue settings."
+      }
+    },
+    "credentials": "Demo users",
+    "footer": "Built with React, Node.js, MongoDB and Zod."
+  },
+  "notFound": {
+    "title": "Page not found"
+  }
+}
