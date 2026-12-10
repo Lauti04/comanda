@@ -4,6 +4,7 @@ import { notFound } from '../errors.js';
 import { parseParam } from '../middleware/validate.js';
 import { Table } from '../models/index.js';
 import { getPublicMenu } from '../services/menu.js';
+import { getBoard } from '../services/orders.js';
 import { getPublicSettings } from '../services/settings.js';
 
 /** Endpoints sin login: lo que necesitan el celular del cliente y el tótem. */
@@ -24,4 +25,9 @@ publicRouter.get('/tables/:code', async (req, res) => {
 
   const body: TableInfo = { number: table.number };
   res.json(body);
+});
+
+/** Pantalla de retiro: números en preparación y listos. */
+publicRouter.get('/board', async (_req, res) => {
+  res.json(await getBoard());
 });

@@ -12,7 +12,7 @@ if (env.SEED_ON_START && (await seedIfEmpty())) {
   console.log('Base vacía: se cargaron los datos de la demo');
 }
 
-const server = createApp().listen(env.PORT, () => {
+const server = createApp({ trustProxy: env.TRUST_PROXY }).listen(env.PORT, () => {
   console.log(`API escuchando en http://localhost:${env.PORT}`);
 });
 
@@ -23,5 +23,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
       await disconnectDb();
       process.exit(0);
     });
+    // Las conexiones SSE no terminan nunca por su cuenta: se cierran a mano.
+    server.closeAllConnections();
   });
 }

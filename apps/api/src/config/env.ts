@@ -8,6 +8,10 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   MONGODB_URI: z.string().startsWith('mongodb').default('mongodb://localhost:27018/comanda'),
+  TRUST_PROXY: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   /** Carga los datos de la demo si la base está vacía. */
   SEED_ON_START: z
     .enum(['true', 'false'])
