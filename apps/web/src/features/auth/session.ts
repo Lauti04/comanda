@@ -42,6 +42,7 @@ export function useLogout() {
       queryClient.setQueryData(queryKeys.session, null);
       // Los datos del personal no quedan en memoria para quien use el dispositivo después.
       queryClient.removeQueries({ queryKey: ['staff'] });
+      queryClient.removeQueries({ queryKey: ['admin'] });
     },
   });
 }

@@ -6,12 +6,11 @@ import {
 } from '@comanda/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChefHat, LogOut, Volume2, VolumeX } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '../../components/language-switcher';
-import { Button } from '../../components/ui/button';
+import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { FullPageError, FullPageLoader } from '../../components/ui/full-page-state';
-import { Sheet } from '../../components/ui/sheet';
 import { ApiError } from '../../lib/api';
 import { cn } from '../../lib/cn';
 import { queryKeys, useActiveOrders } from '../../lib/queries';
@@ -50,7 +49,6 @@ export function KitchenPage() {
   useWakeLock();
   const [tab, setTab] = useState<KitchenColumn>('received');
   const [cancelling, setCancelling] = useState<OrderDto | null>(null);
-  const cancelTitleId = useId();
 
   const refresh = () => void queryClient.invalidateQueries({ queryKey: queryKeys.activeOrders });
   const connected = useStaffOrderEvents(({ type, order }) => {
@@ -169,40 +167,17 @@ export function KitchenPage() {
         })}
       </main>
 
-      <Sheet
+      <ConfirmDialog
         open={cancelling !== null}
+        title={t('kitchen.cancelTitle', {
+          number: cancelling ? formatOrderNumber(cancelling.number) : '',
+        })}
+        text={t('kitchen.cancelText')}
+        confirmLabel={t('kitchen.cancelConfirm')}
+        cancelLabel={t('kitchen.cancelKeep')}
+        onConfirm={() => cancelling && move(cancelling, 'cancelled')}
         onClose={() => setCancelling(null)}
-        labelledBy={cancelTitleId}
-      >
-        {cancelling && (
-          <div className="space-y-4 p-6 text-stone-900">
-            <h2 id={cancelTitleId} className="text-2xl font-black">
-              {t('kitchen.cancelTitle', { number: formatOrderNumber(cancelling.number) })}
-            </h2>
-            <p className="text-stone-600">{t('kitchen.cancelText')}</p>
-            <div className="flex flex-col gap-3 sm:flex-row-reverse">
-              <Button
-                size="lg"
-                className="flex-1"
-                onClick={() => {
-                  move(cancelling, 'cancelled');
-                  setCancelling(null);
-                }}
-              >
-                {t('kitchen.cancelConfirm')}
-              </Button>
-              <Button
-                size="lg"
-                variant="secondary"
-                className="flex-1"
-                onClick={() => setCancelling(null)}
-              >
-                {t('kitchen.cancelKeep')}
-              </Button>
-            </div>
-          </div>
-        )}
-      </Sheet>
+      />
     </div>
   );
 }
