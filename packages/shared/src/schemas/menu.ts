@@ -11,7 +11,6 @@ import {
 export const categoryInputSchema = z.object({
   name: localizedTextSchema(40),
   icon: z.string().trim().max(8).optional(),
-  sortOrder: z.int().min(0).default(0),
   active: z.boolean().default(true),
 });
 export type CategoryInput = z.infer<typeof categoryInputSchema>;
@@ -65,7 +64,6 @@ export const productInputSchema = z.object({
   allergens: uniqueArray(z.enum(ALLERGENS)).default([]),
   tags: uniqueArray(z.enum(PRODUCT_TAGS)).default([]),
   available: z.boolean().default(true),
-  sortOrder: z.int().min(0).default(0),
   optionGroups: z.array(optionGroupInputSchema).max(LIMITS.maxOptionGroupsPerProduct).default([]),
 });
 export type ProductInput = z.infer<typeof productInputSchema>;
@@ -77,3 +75,7 @@ export const tableInputSchema = z.object({
   active: z.boolean().default(true),
 });
 export type TableInput = z.infer<typeof tableInputSchema>;
+
+/** Nuevo orden de una lista (categorías, o productos de una categoría): todos los ids, en orden. */
+export const reorderInputSchema = z.object({ ids: uniqueArray(objectIdSchema).min(1).max(500) });
+export type ReorderInput = z.infer<typeof reorderInputSchema>;

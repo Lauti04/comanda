@@ -17,7 +17,6 @@ describe('productInputSchema', () => {
       allergens: [],
       tags: [],
       available: true,
-      sortOrder: 0,
       optionGroups: [],
     });
   });

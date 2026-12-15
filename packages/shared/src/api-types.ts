@@ -9,6 +9,7 @@ import type {
 import type { LocalizedText } from './i18n.js';
 import type { OrderStatus } from './order-status.js';
 import type { PricingProduct } from './pricing.js';
+import type { DayStats } from './stats.js';
 
 /**
  * Formas de las respuestas de la API. Son tipos (no schemas) porque los genera
@@ -118,4 +119,24 @@ export interface ActiveOrdersResponse {
 export interface StaffOrderEvent {
   type: 'order.created' | 'order.updated';
   order: OrderDto;
+}
+
+/** Carta para el panel: incluye categorías vacías o desactivadas. */
+export interface AdminMenuResponse {
+  categories: (MenuCategory & { active: boolean })[];
+}
+
+export interface AdminTable {
+  id: string;
+  number: number;
+  /** Código aleatorio que va en el QR. */
+  code: string;
+  active: boolean;
+}
+
+/** Pedidos de un día del local, del más nuevo al más viejo, con su resumen. */
+export interface AdminOrdersResponse {
+  date: string;
+  orders: OrderDto[];
+  stats: DayStats;
 }

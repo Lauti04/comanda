@@ -37,3 +37,6 @@ export function uniqueArray<T extends z.ZodType>(item: T) {
     message: 'Hay valores repetidos',
   });
 }
+
+/** Fecha de calendario YYYY-MM-DD (el "día" del local, sin hora). */
+export const dateSchema = z.iso.date();

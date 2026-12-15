@@ -10,4 +10,5 @@ export * from './schemas/common.js';
 export * from './schemas/menu.js';
 export * from './schemas/order.js';
 export * from './schemas/settings.js';
+export * from './stats.js';
 export * from './api-types.js';
