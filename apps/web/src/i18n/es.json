@@ -198,5 +198,34 @@
     "soundBlocked": "Tocá la pantalla para activar el sonido",
     "changed": "Ese pedido cambió mientras tanto. Ya está actualizado.",
     "updateFailed": "No se pudo cambiar el estado. Intentá de nuevo."
+  },
+  "board": {
+    "title": "Retiro de pedidos",
+    "preparing": "En preparación",
+    "ready": "Listo para retirar",
+    "emptyPreparing": "No hay pedidos en preparación",
+    "emptyReady": "Acá va a aparecer tu número"
+  },
+  "kiosk": {
+    "start": "Tocá para empezar",
+    "welcome": "Pedí acá",
+    "welcomeText": "Elegí, personalizá y retirá tu pedido con tu número.",
+    "closed": "Ahora no estamos tomando pedidos",
+    "closedText": "Consultá con el personal.",
+    "serviceTitle": "¿Dónde vas a comer?",
+    "dine_in": "Comer aquí",
+    "takeaway": "Para llevar",
+    "restart": "Empezar de nuevo",
+    "payAtCounter": "Pagás en caja con tu número.",
+    "idleTitle": "¿Seguís ahí?",
+    "idleText_one": "Tu pedido se borra en {{count}} segundo.",
+    "idleText_other": "Tu pedido se borra en {{count}} segundos.",
+    "keepGoing": "Sigo pidiendo",
+    "doneTitle": "¡Gracias! Tu pedido está en cocina",
+    "doneText": "Pagá en caja y esperá tu número en la pantalla de retiro.",
+    "reviewTitle": "¿Qué tal la experiencia?",
+    "reviewText": "Escaneá el código y dejanos tu reseña.",
+    "newOrder": "Hacer otro pedido",
+    "backIn": "Vuelve al inicio en {{count}} s"
   }
 }

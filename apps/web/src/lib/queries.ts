@@ -1,5 +1,6 @@
 import type {
   ActiveOrdersResponse,
+  BoardResponse,
   MenuResponse,
   OrderDto,
   PublicSettings,
@@ -38,6 +39,7 @@ export const queryKeys = {
   menu: ['menu'] as const,
   table: (code: string) => ['table', code] as const,
   order: (id: string) => ['order', id] as const,
+  board: ['board'] as const,
   session: ['session'] as const,
   activeOrders: ['staff', 'orders', 'active'] as const,
 };
@@ -83,6 +85,15 @@ export function useActiveOrders() {
   return useQuery({
     queryKey: queryKeys.activeOrders,
     queryFn: () => apiFetch<ActiveOrdersResponse>('/api/staff/orders/active'),
+    refetchInterval: 30_000,
+  });
+}
+
+/** Números en preparación y listos, para la pantalla de retiro. */
+export function useBoard() {
+  return useQuery({
+    queryKey: queryKeys.board,
+    queryFn: () => apiFetch<BoardResponse>('/api/public/board'),
     refetchInterval: 30_000,
   });
 }

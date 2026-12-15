@@ -15,11 +15,12 @@ import { Sheet } from '../../components/ui/sheet';
 import { ApiError } from '../../lib/api';
 import { cn } from '../../lib/cn';
 import { queryKeys, useActiveOrders } from '../../lib/queries';
+import { useChime } from '../../lib/use-chime';
 import { useStaffOrderEvents } from '../../lib/use-order-events';
+import { useWakeLock } from '../../lib/use-wake-lock';
 import { useLogout } from '../auth/session';
 import { elapsedMinutes, useMergeOrder, useUpdateOrderStatus } from './kitchen-orders';
 import { OrderTicket } from './order-ticket';
-import { useChime } from './use-chime';
 
 export type KitchenColumn = (typeof ACTIVE_ORDER_STATUSES)[number];
 
@@ -44,8 +45,9 @@ export function KitchenPage() {
   const mergeOrder = useMergeOrder();
   const updateStatus = useUpdateOrderStatus();
   const logout = useLogout();
-  const chime = useChime();
+  const chime = useChime('kitchen');
   const now = useNow();
+  useWakeLock();
   const [tab, setTab] = useState<KitchenColumn>('received');
   const [cancelling, setCancelling] = useState<OrderDto | null>(null);
   const cancelTitleId = useId();

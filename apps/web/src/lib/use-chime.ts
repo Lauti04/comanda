@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const STORAGE_KEY = 'comanda.kitchen.sound';
-
 /** Dos notas cortas generadas con Web Audio: no hace falta ningún archivo de sonido. */
 function playChime(context: AudioContext) {
   [880, 1174.66].forEach((frequency, index) => {
@@ -19,12 +17,14 @@ function playChime(context: AudioContext) {
 }
 
 /**
- * Aviso sonoro de pedido nuevo. Los navegadores bloquean el audio hasta que alguien toca la
+ * Aviso sonoro (pedido nuevo en cocina, pedido listo en la pantalla de retiro).
+ * `screen` separa la preferencia de cada pantalla. Los navegadores bloquean el audio hasta que alguien toca la
  * página, así que `blocked` avisa a la pantalla para que lo pida, y el primer toque lo activa.
  */
-export function useChime() {
+export function useChime(screen: 'kitchen' | 'board') {
+  const storageKey = `comanda.${screen}.sound`;
   const context = useRef<AudioContext | null>(null);
-  const [enabled, setEnabled] = useState(() => localStorage.getItem(STORAGE_KEY) !== 'off');
+  const [enabled, setEnabled] = useState(() => localStorage.getItem(storageKey) !== 'off');
   const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export function useChime() {
   }, [enabled]);
 
   const toggle = () => {
-    localStorage.setItem(STORAGE_KEY, enabled ? 'off' : 'on');
+    localStorage.setItem(storageKey, enabled ? 'off' : 'on');
     setEnabled(!enabled);
   };
 

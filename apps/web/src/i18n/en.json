@@ -198,5 +198,34 @@
     "soundBlocked": "Tap the screen to enable sound",
     "changed": "That order changed in the meantime. It's now up to date.",
     "updateFailed": "Couldn't change the status. Please try again."
+  },
+  "board": {
+    "title": "Order pickup",
+    "preparing": "Preparing",
+    "ready": "Ready for pickup",
+    "emptyPreparing": "No orders being prepared",
+    "emptyReady": "Your number will show up here"
+  },
+  "kiosk": {
+    "start": "Tap to start",
+    "welcome": "Order here",
+    "welcomeText": "Choose, customise and pick up your order with your number.",
+    "closed": "We're not taking orders right now",
+    "closedText": "Please ask a member of staff.",
+    "serviceTitle": "Where will you be eating?",
+    "dine_in": "Eat in",
+    "takeaway": "Takeaway",
+    "restart": "Start over",
+    "payAtCounter": "Pay at the counter with your number.",
+    "idleTitle": "Are you still there?",
+    "idleText_one": "Your order will be cleared in {{count}} second.",
+    "idleText_other": "Your order will be cleared in {{count}} seconds.",
+    "keepGoing": "Keep ordering",
+    "doneTitle": "Thank you! Your order is in the kitchen",
+    "doneText": "Pay at the counter and watch for your number on the pickup screen.",
+    "reviewTitle": "How was it?",
+    "reviewText": "Scan the code and leave us a review.",
+    "newOrder": "Place another order",
+    "backIn": "Back to start in {{count}} s"
   }
 }
