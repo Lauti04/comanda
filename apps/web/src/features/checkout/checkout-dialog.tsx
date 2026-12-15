@@ -15,6 +15,7 @@ export function CheckoutDialog({
   onClose,
   summary,
   context,
+  payNote,
   isSending,
   error,
   onConfirm,
@@ -24,6 +25,8 @@ export function CheckoutDialog({
   summary: CartSummary;
   /** Por ejemplo "Mesa 4" o "Para llevar". */
   context: string;
+  /** Dónde se paga; por defecto, en el local al terminar. */
+  payNote?: string;
   isSending: boolean;
   error: unknown;
   onConfirm: () => void;
@@ -70,7 +73,7 @@ export function CheckoutDialog({
         <footer className="space-y-3 border-t border-stone-200 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6">
           <p className="flex items-center gap-2 text-sm text-stone-600">
             <Wallet aria-hidden className="size-4" />
-            {t('checkout.payAtVenue')}
+            {payNote ?? t('checkout.payAtVenue')}
           </p>
           {errorCode && (
             <p

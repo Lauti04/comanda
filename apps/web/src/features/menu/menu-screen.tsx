@@ -13,6 +13,7 @@ import { LanguageSwitcher } from '../../components/language-switcher';
 import { FullPageError, FullPageLoader } from '../../components/ui/full-page-state';
 import { VenueBrand } from '../../components/venue-brand';
 import { useLocale } from '../../i18n';
+import { cn } from '../../lib/cn';
 import { useMenu } from '../../lib/queries';
 import { CartBar } from '../cart/cart-bar';
 import { CartPanel } from '../cart/cart-panel';
@@ -25,31 +26,38 @@ import { ProductCard } from './product-card';
 import { ProductDialog, type AddToCartInput } from './product-dialog';
 import { useActiveSection } from './use-active-section';
 
-/**
- * Carta con carrito. La usan la mesa (QR) y, más adelante, el tótem.
- *
- * Layout:
- * - Celular/tablet: categorías en chips arriba, productos en 1–2 columnas, carrito en barra abajo.
- * - PC (lg+): categorías a la izquierda, productos al centro, carrito fijo a la derecha.
- */
 export interface CheckoutConfig {
   /** Se muestra en la confirmación, por ejemplo "Mesa 4". */
   contextLabel: string;
+  payNote?: string;
   /** Completa el pedido con lo que depende del contexto (canal, mesa, tipo de servicio). */
   toOrder: (items: OrderItemInput[]) => CreateOrderInput;
   onPlaced: (response: CreateOrderResponse) => void;
 }
 
+/**
+ * Carta con carrito. La usan la mesa (QR) y el tótem.
+ *
+ * Layout por defecto:
+ * - Celular/tablet: categorías en chips arriba, productos en 1–2 columnas, carrito en barra abajo.
+ * - PC (lg+): categorías a la izquierda, productos al centro, carrito fijo a la derecha.
+ *
+ * Layout "kiosk" (desde md): columna de categorías con íconos grandes a la izquierda y el
+ * carrito siempre en la barra de abajo, al alcance de la mano en una pantalla vertical.
+ */
 export function MenuScreen({
   scope,
   headerExtra,
   checkout,
+  layout = 'default',
 }: {
   /** Contexto del carrito: cambiarlo lo vacía (otra mesa, el tótem). */
   scope: string;
   headerExtra?: ReactNode;
   checkout?: CheckoutConfig;
+  layout?: 'default' | 'kiosk';
 }) {
+  const kiosk = layout === 'kiosk';
   const { t } = useTranslation();
   const locale = useLocale();
   const settings = useAppSettings();
@@ -123,7 +131,7 @@ export function MenuScreen({
   };
 
   return (
-    <div className="min-h-dvh pb-28 lg:pb-0">
+    <div className={cn('min-h-dvh pb-28', !kiosk && 'lg:pb-0')}>
       <header className="sticky top-0 z-20 border-b border-stone-200/70 bg-stone-50/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
@@ -132,7 +140,7 @@ export function MenuScreen({
           </div>
           <LanguageSwitcher />
         </div>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:hidden">
+        <div className={cn('mx-auto max-w-7xl px-4 sm:px-6', kiosk ? 'md:hidden' : 'lg:hidden')}>
           <CategoryNav
             categories={categories}
             activeId={activeId}
@@ -152,14 +160,21 @@ export function MenuScreen({
         </p>
       )}
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)_22rem] lg:gap-8">
-        <aside className="hidden lg:block">
+      <div
+        className={cn(
+          'mx-auto max-w-7xl px-4 sm:px-6',
+          kiosk
+            ? 'md:grid md:grid-cols-[7.5rem_minmax(0,1fr)] md:gap-5 md:pl-3'
+            : 'lg:grid lg:grid-cols-[13rem_minmax(0,1fr)_22rem] lg:gap-8',
+        )}
+      >
+        <aside className={cn('hidden', kiosk ? 'md:block' : 'lg:block')}>
           <div className="sticky top-24 py-6">
             <CategoryNav
               categories={categories}
               activeId={activeId}
               onSelect={scrollToCategory}
-              orientation="vertical"
+              orientation={kiosk ? 'rail' : 'vertical'}
             />
           </div>
         </aside>
@@ -173,7 +188,7 @@ export function MenuScreen({
               key={category.id}
               data-category-id={category.id}
               aria-labelledby={`category-${category.id}`}
-              className="scroll-mt-36 lg:scroll-mt-24"
+              className={cn('scroll-mt-36', kiosk ? 'md:scroll-mt-24' : 'lg:scroll-mt-24')}
             >
               <h2
                 id={`category-${category.id}`}
@@ -186,7 +201,12 @@ export function MenuScreen({
                 )}
                 {localize(category.name, locale)}
               </h2>
-              <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+              <ul
+                className={cn(
+                  'grid gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3',
+                  !kiosk && 'lg:grid-cols-2 xl:grid-cols-3',
+                )}
+              >
                 {category.products.map((product) => (
                   <li key={product.id}>
                     <ProductCard product={product} onOpen={() => setOpenProduct(product)} />
@@ -197,20 +217,27 @@ export function MenuScreen({
           ))}
         </main>
 
-        <aside className="hidden lg:block">
-          <div className="sticky top-24 my-6 flex max-h-[calc(100dvh-7.5rem)] flex-col rounded-3xl bg-white shadow-sm ring-1 ring-stone-200">
-            <CartPanel
-              summary={summary}
-              canOrder={canOrder}
-              onCheckout={onCheckout}
-              titleId="cart-panel-title"
-              className="flex-1"
-            />
-          </div>
-        </aside>
+        {!kiosk && (
+          <aside className="hidden lg:block">
+            <div className="sticky top-24 my-6 flex max-h-[calc(100dvh-7.5rem)] flex-col rounded-3xl bg-white shadow-sm ring-1 ring-stone-200">
+              <CartPanel
+                summary={summary}
+                canOrder={canOrder}
+                onCheckout={onCheckout}
+                titleId="cart-panel-title"
+                className="flex-1"
+              />
+            </div>
+          </aside>
+        )}
       </div>
 
-      <CartBar summary={summary} canOrder={canOrder} onCheckout={onCheckout} />
+      <CartBar
+        summary={summary}
+        canOrder={canOrder}
+        onCheckout={onCheckout}
+        className={kiosk ? '' : undefined}
+      />
 
       {checkout && (
         <CheckoutDialog
@@ -218,6 +245,7 @@ export function MenuScreen({
           onClose={() => setCheckoutOpen(false)}
           summary={summary}
           context={checkout.contextLabel}
+          payNote={checkout.payNote}
           isSending={placeOrder.isPending}
           error={placeOrder.error}
           onConfirm={confirmOrder}

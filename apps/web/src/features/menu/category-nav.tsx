@@ -6,7 +6,8 @@ import { cn } from '../../lib/cn';
 
 /**
  * Navegación por categorías. Horizontal (chips con scroll) en celular y tablet,
- * vertical (barra lateral) en pantallas grandes.
+ * vertical (barra lateral) en pantallas grandes, y "rail" en el tótem: una columna con
+ * íconos grandes y el nombre abajo.
  */
 export function CategoryNav({
   categories,
@@ -17,12 +18,13 @@ export function CategoryNav({
   categories: Pick<MenuCategory, 'id' | 'name' | 'icon'>[];
   activeId: string | null;
   onSelect: (id: string) => void;
-  orientation: 'horizontal' | 'vertical';
+  orientation: 'horizontal' | 'vertical' | 'rail';
 }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const listRef = useRef<HTMLUListElement>(null);
   const horizontal = orientation === 'horizontal';
+  const rail = orientation === 'rail';
 
   // Mantiene visible el chip activo al hacer scroll por la carta.
   useEffect(() => {
@@ -56,7 +58,8 @@ export function CategoryNav({
                 aria-current={active ? 'true' : undefined}
                 onClick={() => onSelect(category.id)}
                 className={cn(
-                  'flex items-center gap-2 font-semibold whitespace-nowrap transition-colors',
+                  'flex items-center gap-2 font-semibold transition-colors',
+                  rail ? 'flex-col justify-center text-center' : 'whitespace-nowrap',
                   horizontal
                     ? cn(
                         'min-h-11 rounded-full px-4 text-sm',
@@ -65,14 +68,21 @@ export function CategoryNav({
                           : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-100',
                       )
                     : cn(
-                        'min-h-12 w-full rounded-2xl px-4 text-left',
+                        'w-full rounded-2xl',
+                        rail
+                          ? 'min-h-24 px-1 py-3 text-sm leading-tight'
+                          : 'min-h-12 px-4 text-left',
                         active
                           ? 'bg-brand-soft text-brand'
                           : 'text-stone-700 hover:bg-stone-200/60',
                       ),
                 )}
               >
-                {category.icon && <span aria-hidden>{category.icon}</span>}
+                {category.icon && (
+                  <span aria-hidden className={cn(rail && 'text-4xl')}>
+                    {category.icon}
+                  </span>
+                )}
                 {localize(category.name, locale)}
               </button>
             </li>

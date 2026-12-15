@@ -24,6 +24,23 @@
     touch-action: manipulation;
   }
 
+  /*
+   * Tótem: se agranda el tamaño base según el ancho de la pantalla, y como todo está en rem
+   * (textos, botones, espacios) la interfaz entera escala junta. En un tótem de 1080×1920
+   * queda en ~24 px; en una tablet o un celular, en los 16 px de siempre.
+   */
+  html.kiosk {
+    font-size: clamp(16px, 2.2vw, 28px);
+    user-select: none;
+    overscroll-behavior: none;
+  }
+
+  @media (orientation: landscape) {
+    html.kiosk {
+      font-size: clamp(16px, 1.3vw, 24px);
+    }
+  }
+
   body {
     @apply bg-stone-50 text-stone-900 antialiased;
   }

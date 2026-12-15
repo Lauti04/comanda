@@ -1,6 +1,8 @@
 import type { RouteObject } from 'react-router';
 import { LoginPage } from '../features/auth/login-page';
 import { RequireRole } from '../features/auth/require-role';
+import { BoardPage } from '../features/board/board-page';
+import { KioskPage } from '../features/kiosk/kiosk-page';
 import { KitchenPage } from '../features/kitchen/kitchen-page';
 import { LandingPage } from '../features/landing/landing-page';
 import { OrderPage } from '../features/order/order-page';
@@ -19,20 +21,14 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <LandingPage /> },
       { path: 't/:code', element: <TablePage /> },
-      {
-        path: 'kiosk',
-        element: <ComingSoonPage title={(t) => t('landing.screens.kiosk.title')} />,
-      },
+      { path: 'kiosk', element: <KioskPage /> },
       { path: 'order/:id', element: <OrderPage /> },
       { path: 'login', element: <LoginPage /> },
       {
         element: <RequireRole roles={['admin', 'kitchen']} />,
         children: [{ path: 'kitchen', element: <KitchenPage /> }],
       },
-      {
-        path: 'board',
-        element: <ComingSoonPage title={(t) => t('landing.screens.board.title')} />,
-      },
+      { path: 'board', element: <BoardPage /> },
       {
         path: 'admin/*',
         element: <ComingSoonPage title={(t) => t('landing.screens.admin.title')} />,

@@ -64,9 +64,9 @@ describe('rutas', () => {
 
   it('las pantallas pendientes muestran "en construcción"', async () => {
     mockApi();
-    renderRoute('/board');
+    renderRoute('/admin');
 
-    expect(await screen.findByRole('heading', { name: 'Pantalla de retiro' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Administración' })).toBeInTheDocument();
     expect(screen.getByText('Esta pantalla está en construcción.')).toBeInTheDocument();
   });
 });
