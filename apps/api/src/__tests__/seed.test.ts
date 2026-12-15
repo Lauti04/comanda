@@ -3,6 +3,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
 import { Category, User } from '../models/index.js';
+import { getActiveOrders, getBoard } from '../services/orders.js';
 import { DEMO_CATEGORIES } from '../seed/demo-data.js';
 import { seedDemoData, seedIfEmpty } from '../seed/seed.js';
 
@@ -12,7 +13,7 @@ describe('seed de la demo', () => {
   it('carga categorías, productos, mesas y configuración', async () => {
     const counts = await seedDemoData();
 
-    expect(counts).toEqual({ categories: 6, products: 23, tables: 12, users: 2 });
+    expect(counts).toEqual({ categories: 6, products: 23, tables: 12, users: 2, orders: 8 });
 
     const settings = await request(app).get('/api/public/settings');
     expect(settings.body.venueName).toBe('Comanda Burger & Kebab');
@@ -75,5 +76,16 @@ describe('usuarios de la demo', () => {
     const users = await User.find().select('+passwordHash').lean();
     expect(users.map((u) => u.role).sort()).toEqual(['admin', 'kitchen']);
     expect(users.every((u) => u.passwordHash.startsWith('$2'))).toBe(true);
+  });
+});
+
+describe('pedidos de la demo', () => {
+  it('la cocina y la pantalla de retiro arrancan con pedidos en curso', async () => {
+    await seedDemoData();
+
+    const active = await getActiveOrders();
+    expect(active.map((o) => o.status)).toEqual(['ready', 'preparing', 'preparing', 'received']);
+    expect(active.every((o) => o.totalCents > 0)).toBe(true);
+    expect(await getBoard()).toEqual({ preparing: [6, 7, 8], ready: [5] });
   });
 });

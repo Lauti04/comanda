@@ -1,7 +1,15 @@
 import { getEnv } from '../config/env.js';
 import { Category, Counter, Order, Product, Settings, Table, User } from '../models/index.js';
 import { hashPassword } from '../services/auth.js';
-import { DEMO_CATEGORIES, DEMO_SETTINGS, DEMO_TABLES, DEMO_USERS } from './demo-data.js';
+import { toMenuProduct } from '../services/menu.js';
+import { createOrder } from '../services/orders.js';
+import {
+  DEMO_CATEGORIES,
+  DEMO_ORDERS,
+  DEMO_SETTINGS,
+  DEMO_TABLES,
+  DEMO_USERS,
+} from './demo-data.js';
 
 /** Borra la carta, las mesas, los pedidos y la configuración, y carga la demo desde cero. */
 export async function seedDemoData(): Promise<{
@@ -9,6 +17,7 @@ export async function seedDemoData(): Promise<{
   products: number;
   tables: number;
   users: number;
+  orders: number;
 }> {
   await Promise.all([
     Category.deleteMany({}),
@@ -42,8 +51,61 @@ export async function seedDemoData(): Promise<{
 
   await Table.insertMany(DEMO_TABLES);
   const users = await seedDemoUsers();
+  await seedDemoOrders();
 
-  return { categories: DEMO_CATEGORIES.length, products, tables: DEMO_TABLES.length, users };
+  return {
+    categories: DEMO_CATEGORIES.length,
+    products,
+    tables: DEMO_TABLES.length,
+    users,
+    orders: DEMO_ORDERS.length,
+  };
+}
+
+/**
+ * Crea los pedidos con el mismo servicio que usa la API (precio, número del día y reglas de
+ * opciones incluidos) y después ajusta su estado y su hora.
+ */
+async function seedDemoOrders(): Promise<void> {
+  const products = new Map((await Product.find().lean()).map((p) => [p.name.es, toMenuProduct(p)]));
+
+  for (const { table, status, minutesAgo, items } of DEMO_ORDERS) {
+    const { response } = await createOrder({
+      ...(table
+        ? {
+            channel: 'qr',
+            serviceType: 'dine_in',
+            tableCode: DEMO_TABLES.find((t) => t.number === table)?.code,
+          }
+        : { channel: 'kiosk', serviceType: 'takeaway' }),
+      items: items.map(([name, quantity]) => {
+        const product = products.get(name);
+        if (!product) throw new Error(`El producto de ejemplo "${name}" no está en la carta`);
+        const required = product.optionGroups.filter((group) => group.minSelect > 0);
+        return {
+          productId: product.id,
+          quantity,
+          selections: required.map((group) => ({
+            groupId: group.id,
+            optionIds: group.options
+              .filter((option) => option.available)
+              .slice(0, group.minSelect)
+              .map((option) => option.id),
+          })),
+        };
+      }),
+    });
+
+    const at = new Date(Date.now() - minutesAgo * 60_000);
+    await Order.updateOne(
+      { _id: response.order.id },
+      {
+        $set: { status, createdAt: at },
+        ...(status !== 'received' && { $push: { statusHistory: { status, at: new Date() } } }),
+      },
+      { timestamps: false, overwriteImmutable: true },
+    );
+  }
 }
 
 /** Crea los usuarios de la demo con las contraseñas de la configuración (si las hay). */

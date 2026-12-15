@@ -1,4 +1,4 @@
-import type { Allergen, ProductTag } from '@comanda/shared';
+import type { Allergen, OrderStatus, ProductTag } from '@comanda/shared';
 
 /**
  * Carta de ejemplo de "Comanda Burger & Kebab". Mezcla a propósito hamburguesas, kebabs,
@@ -474,3 +474,65 @@ export const DEMO_USERS = [
   { email: 'admin@comanda.demo', role: 'admin' },
   { email: 'cocina@comanda.demo', role: 'kitchen' },
 ] as const;
+
+interface DemoOrder {
+  /** Sin mesa, el pedido es del tótem y para llevar. */
+  table?: number;
+  status: OrderStatus;
+  minutesAgo: number;
+  items: [name: string, quantity: number][];
+}
+
+/**
+ * Pedidos de ejemplo, para que la cocina, la pantalla de retiro y el panel no arranquen vacíos.
+ * Cada línea es [producto, cantidad]; las opciones obligatorias se completan solas.
+ */
+export const DEMO_ORDERS: DemoOrder[] = [
+  {
+    table: 3,
+    status: 'completed',
+    minutesAgo: 95,
+    items: [
+      ['Clásica', 2],
+      ['Agua', 2],
+    ],
+  },
+  { status: 'completed', minutesAgo: 70, items: [['Dürüm', 1]] },
+  { table: 8, status: 'cancelled', minutesAgo: 52, items: [['Margarita', 1]] },
+  {
+    table: 1,
+    status: 'completed',
+    minutesAgo: 40,
+    items: [
+      ['Plato kebab', 2],
+      ['Brownie', 1],
+    ],
+  },
+  {
+    status: 'ready',
+    minutesAgo: 14,
+    items: [
+      ['Doble cheese', 1],
+      ['Agua', 1],
+    ],
+  },
+  {
+    table: 5,
+    status: 'preparing',
+    minutesAgo: 12,
+    items: [
+      ['Margarita', 1],
+      ['Clásica', 1],
+    ],
+  },
+  { status: 'preparing', minutesAgo: 6, items: [['Kebab en pan de pita', 2]] },
+  {
+    table: 11,
+    status: 'received',
+    minutesAgo: 2,
+    items: [
+      ['Veggie', 1],
+      ['Dürüm', 1],
+    ],
+  },
+];
