@@ -42,6 +42,10 @@ export const queryKeys = {
   board: ['board'] as const,
   session: ['session'] as const,
   activeOrders: ['staff', 'orders', 'active'] as const,
+  adminMenu: ['admin', 'menu'] as const,
+  adminTables: ['admin', 'tables'] as const,
+  adminSettings: ['admin', 'settings'] as const,
+  adminOrders: ['admin', 'orders'] as const,
 };
 
 export function useSettings() {

@@ -44,7 +44,7 @@ export function LandingPage() {
       <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <section className="grid items-center gap-10 py-8 sm:py-14 md:grid-cols-[1fr_auto]">
           <div>
-            <p className="text-sm font-semibold tracking-wide text-brand uppercase">
+            <p className="text-sm font-semibold tracking-wide text-brand-ink uppercase">
               {t('landing.eyebrow')}
             </p>
             <h1 className="mt-3 text-4xl font-black tracking-tight text-balance sm:text-5xl lg:text-6xl">
@@ -79,14 +79,14 @@ export function LandingPage() {
                 to={to}
                 className="group flex h-full flex-col rounded-3xl bg-white p-6 shadow-sm ring-1 ring-stone-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-brand-muted"
               >
-                <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand">
+                <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand-ink">
                   <Icon aria-hidden className="size-6" />
                 </span>
                 <h2 className="mt-4 text-lg font-bold">{t(`landing.screens.${key}.title`)}</h2>
                 <p className="mt-1 flex-1 text-stone-600">
                   {t(`landing.screens.${key}.description`)}
                 </p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink">
                   {t('landing.open')}
                   <ArrowRight
                     aria-hidden

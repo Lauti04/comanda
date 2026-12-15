@@ -61,12 +61,4 @@ describe('rutas', () => {
       await screen.findByRole('heading', { name: 'Página no encontrada' }),
     ).toBeInTheDocument();
   });
-
-  it('las pantallas pendientes muestran "en construcción"', async () => {
-    mockApi();
-    renderRoute('/admin');
-
-    expect(await screen.findByRole('heading', { name: 'Administración' })).toBeInTheDocument();
-    expect(screen.getByText('Esta pantalla está en construcción.')).toBeInTheDocument();
-  });
 });

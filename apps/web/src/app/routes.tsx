@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router';
+import { FullPageLoader } from '../components/ui/full-page-state';
 import { LoginPage } from '../features/auth/login-page';
 import { RequireRole } from '../features/auth/require-role';
 import { BoardPage } from '../features/board/board-page';
@@ -8,16 +9,14 @@ import { LandingPage } from '../features/landing/landing-page';
 import { OrderPage } from '../features/order/order-page';
 import { TablePage } from '../features/table/table-page';
 import { RootLayout } from './root-layout';
-import { ComingSoonPage, NotFoundPage, RouteErrorPage } from './simple-pages';
+import { NotFoundPage, RouteErrorPage } from './simple-pages';
 
-/**
- * Mapa de pantallas. Las que todavía no existen muestran un "en construcción"
- * para que los enlaces de la portada funcionen desde el primer día.
- */
+/** Mapa de pantallas. */
 export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
     errorElement: <RouteErrorPage />,
+    hydrateFallbackElement: <FullPageLoader />,
     children: [
       { index: true, element: <LandingPage /> },
       { path: 't/:code', element: <TablePage /> },
@@ -30,8 +29,48 @@ export const routes: RouteObject[] = [
       },
       { path: 'board', element: <BoardPage /> },
       {
-        path: 'admin/*',
-        element: <ComingSoonPage title={(t) => t('landing.screens.admin.title')} />,
+        element: <RequireRole roles={['admin']} />,
+        // El panel se descarga aparte: quien solo viene a pedir desde el celular no lo baja.
+        children: [
+          {
+            path: 'admin',
+            lazy: async () => ({
+              Component: (await import('../features/admin/admin-layout')).AdminLayout,
+            }),
+            children: [
+              {
+                index: true,
+                lazy: async () => ({
+                  Component: (await import('../features/admin/orders-page')).OrdersPage,
+                }),
+              },
+              {
+                path: 'menu',
+                lazy: async () => ({
+                  Component: (await import('../features/admin/menu-page')).AdminMenuPage,
+                }),
+              },
+              {
+                path: 'menu/products/:id',
+                lazy: async () => ({
+                  Component: (await import('../features/admin/product-page')).ProductPage,
+                }),
+              },
+              {
+                path: 'tables',
+                lazy: async () => ({
+                  Component: (await import('../features/admin/tables-page')).TablesPage,
+                }),
+              },
+              {
+                path: 'settings',
+                lazy: async () => ({
+                  Component: (await import('../features/admin/settings-page')).SettingsPage,
+                }),
+              },
+            ],
+          },
+        ],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

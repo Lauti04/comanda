@@ -1,5 +1,3 @@
-import type { TFunction } from 'i18next';
-import { Construction, Home } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { isRouteErrorResponse, useRouteError } from 'react-router';
 import { ButtonLink } from '../components/ui/button';
@@ -13,27 +11,11 @@ function Centered({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Pantalla provisional para las rutas que se construyen en los próximos pasos. */
-export function ComingSoonPage({ title }: { title: (t: TFunction) => string }) {
-  const { t } = useTranslation();
-  return (
-    <Centered>
-      <Construction aria-hidden className="mx-auto size-10 text-brand" />
-      <h1 className="mt-4 text-2xl font-bold">{title(t)}</h1>
-      <p className="mt-2 text-stone-600">{t('common.comingSoon')}</p>
-      <ButtonLink to="/" variant="secondary" className="mt-6">
-        <Home aria-hidden className="size-4" />
-        {t('common.goHome')}
-      </ButtonLink>
-    </Centered>
-  );
-}
-
 export function NotFoundPage() {
   const { t } = useTranslation();
   return (
     <Centered>
-      <p className="text-6xl font-black text-brand">404</p>
+      <p className="text-6xl font-black text-brand-ink">404</p>
       <h1 className="mt-4 text-2xl font-bold">{t('notFound.title')}</h1>
       <p className="mt-2 text-stone-600">{t('errors.notFound')}</p>
       <ButtonLink to="/" className="mt-6">
