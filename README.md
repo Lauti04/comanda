@@ -92,7 +92,7 @@ e2e               recorridos completos, accesibilidad y capturas
 
 **Sesión del personal en una cookie `httpOnly`.** El JavaScript de la página no puede leerla. El login y la creación de pedidos tienen límite de intentos, y cada ruta de la API revisa el rol.
 
-**Los QR llevan un código aleatorio**, no el número de mesa: no se puede adivinar el de otra. Si uno se filtra, el panel lo cambia.
+**Los QR llevan un código aleatorio**, no el número de mesa: no se puede adivinar el de otra. Si uno se filtra, el panel lo cambia. Las mesas de la demo son la excepción: usan códigos fijos (`demo-mesa-01`) para poder enlazarlas desde acá.
 
 **Sin conexión, un pedido falla en el momento.** React Query deja los envíos en espera hasta que vuelve la red, pero un pedido no puede llegar a la cocina media hora después. El carrito se conserva y el cliente decide si reintenta.
 
