@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { applyTheme, contrastRatio, contrastText } from '../theme';
+import { applyTheme, contrastRatio, contrastText, readableInk } from '../theme';
 
 describe('contrastRatio', () => {
   it('da 21:1 entre blanco y negro y 1:1 entre colores iguales', () => {
@@ -18,6 +18,17 @@ describe('contrastText', () => {
 
   it('el color por defecto cumple el contraste mínimo de accesibilidad (AA)', () => {
     expect(contrastRatio('#c2410c', contrastText('#c2410c'))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('readableInk', () => {
+  it.each(['#c2410c', '#facc15', '#ffffff', '#38bdf8', '#000000', '#1d4ed8'])(
+    'con %s el texto de marca se lee sobre fondo claro',
+    (brand) => expect(contrastRatio(readableInk(brand), '#ffffff')).toBeGreaterThanOrEqual(4.5),
+  );
+
+  it('no toca un color que ya se lee bien', () => {
+    expect(readableInk('#1d4ed8')).toBe('#1d4ed8');
   });
 });
 

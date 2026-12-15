@@ -20,11 +20,35 @@ export function contrastText(background: string): string {
     : DARK_TEXT;
 }
 
+/** Mezcla dos colores #rrggbb; `amount` es cuánto hay del primero (0 a 1). */
+function mix(a: string, b: string, amount: number): string {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) => Math.round(channel(a, i) * amount + channel(b, i) * (1 - amount)))
+    .map((value) => value.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+/**
+ * Color de marca para usar como texto sobre fondos claros. Si el local eligió un color
+ * claro (amarillo, celeste…), lo oscurece de a poco hasta llegar al contraste AA (4,5:1)
+ * incluso sobre el fondo suave de la propia marca.
+ */
+export function readableInk(brand: string): string {
+  const background = mix(brand, LIGHT_TEXT, 0.1);
+  for (let amount = 1; amount > 0; amount -= 0.05) {
+    const ink = mix(brand, '#000000', amount);
+    if (contrastRatio(ink, background) >= 4.6) return ink;
+  }
+  return DARK_TEXT;
+}
+
 /** Aplica el color del local a toda la app y a la barra del navegador en el celular. */
 export function applyTheme(primaryColor: string): void {
   const root = document.documentElement;
   root.style.setProperty('--color-brand', primaryColor);
   root.style.setProperty('--color-brand-contrast', contrastText(primaryColor));
+  root.style.setProperty('--color-brand-ink', readableInk(primaryColor));
 
   let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!meta) {

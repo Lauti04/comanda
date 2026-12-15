@@ -98,7 +98,7 @@ export function KioskPage() {
                   onClick={() => setStep({ name: 'menu', serviceType })}
                   className="flex flex-col items-center gap-5 rounded-3xl bg-white p-10 text-2xl font-bold shadow-sm ring-2 ring-stone-200 active:bg-brand-soft active:ring-brand"
                 >
-                  <Icon aria-hidden className="size-20 text-brand" strokeWidth={1.5} />
+                  <Icon aria-hidden className="size-20 text-brand-ink" strokeWidth={1.5} />
                   {t(`kiosk.${serviceType}`)}
                 </button>
               );

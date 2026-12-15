@@ -73,7 +73,7 @@ export function CategoryNav({
                           ? 'min-h-24 px-1 py-3 text-sm leading-tight'
                           : 'min-h-12 px-4 text-left',
                         active
-                          ? 'bg-brand-soft text-brand'
+                          ? 'bg-brand-soft text-brand-ink'
                           : 'text-stone-700 hover:bg-stone-200/60',
                       ),
                 )}

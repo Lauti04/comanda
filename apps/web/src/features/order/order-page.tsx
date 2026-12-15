@@ -88,7 +88,7 @@ export function OrderPage() {
           <p className="text-sm font-semibold tracking-wide text-stone-500 uppercase">
             {t('order.yourNumber')}
           </p>
-          <p className="mt-1 text-7xl font-black tracking-tight text-brand tabular-nums sm:text-8xl">
+          <p className="mt-1 text-7xl font-black tracking-tight text-brand-ink tabular-nums sm:text-8xl">
             {number}
           </p>
           {data.tableNumber && (
@@ -138,7 +138,7 @@ export function OrderPage() {
               <li key={index} className="flex justify-between gap-4 py-3">
                 <div>
                   <p className="font-medium">
-                    <span className="text-brand tabular-nums">{item.quantity}×</span>{' '}
+                    <span className="text-brand-ink tabular-nums">{item.quantity}×</span>{' '}
                     {localize(item.name, locale)}
                   </p>
                   {item.selections.length > 0 && (

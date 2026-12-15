@@ -41,7 +41,7 @@ export function CheckoutDialog({
     <Sheet open={open} onClose={onClose} labelledBy={titleId}>
       <div className="flex max-h-[inherit] flex-col">
         <header className="px-5 pt-5 sm:px-6">
-          <p className="text-sm font-semibold text-brand">{context}</p>
+          <p className="text-sm font-semibold text-brand-ink">{context}</p>
           <h2 id={titleId} className="text-2xl font-black tracking-tight">
             {t('checkout.title')}
           </h2>
@@ -53,7 +53,7 @@ export function CheckoutDialog({
               <li key={item.line.key} className="flex justify-between gap-4 py-3">
                 <div>
                   <p className="font-semibold">
-                    <span className="text-brand tabular-nums">{item.priced.quantity}×</span>{' '}
+                    <span className="text-brand-ink tabular-nums">{item.priced.quantity}×</span>{' '}
                     {localize(item.priced.name, locale)}
                   </p>
                   {item.priced.selections.length > 0 && (

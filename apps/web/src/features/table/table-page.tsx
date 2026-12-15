@@ -42,7 +42,7 @@ export function TablePage() {
     <MenuScreen
       scope={`table:${code}`}
       headerExtra={
-        <span className="shrink-0 rounded-full bg-brand-soft px-3 py-1 text-sm font-bold text-brand">
+        <span className="shrink-0 rounded-full bg-brand-soft px-3 py-1 text-sm font-bold text-brand-ink">
           {tableLabel}
         </span>
       }
