@@ -46,9 +46,10 @@ export function OrderPage() {
   const order = useTrackedOrderQuery(id, tracked?.token);
 
   // Cuando la cocina cambia el estado, el servidor avisa y se recarga el pedido al instante.
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: queryKeys.order(id) });
   usePublicOrderEvents((event) => {
-    if (event.id === id) void queryClient.invalidateQueries({ queryKey: queryKeys.order(id) });
-  });
+    if (event.id === id) refresh();
+  }, refresh);
 
   const status = order.data?.status;
   const number = order.data ? formatOrderNumber(order.data.number) : '';
