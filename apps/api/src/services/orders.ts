@@ -1,5 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import {
+  summarizeDay,
+  type AdminOrdersResponse,
   canTransition,
   calculateOrderTotal,
   type BoardResponse,
@@ -11,7 +13,7 @@ import {
   priceOrderItem,
 } from '@comanda/shared';
 import type { Types } from 'mongoose';
-import { HttpError, notFound } from '../errors.js';
+import { HttpError, isDuplicateKeyError, notFound } from '../errors.js';
 import { Category, nextSequence, Order, Product, Table } from '../models/index.js';
 import { businessDate } from './business-date.js';
 import { orderEvents } from './events.js';
@@ -125,9 +127,6 @@ async function findByIdempotencyKey(key: string): Promise<CreateOrderResponse | 
   return order ? { order: toOrderDto(order), trackingToken: order.trackingToken } : null;
 }
 
-const isDuplicateKeyError = (error: unknown) =>
-  typeof error === 'object' && error !== null && (error as { code?: number }).code === 11000;
-
 async function priceItems(items: CreateOrderInput['items']): Promise<PricedLine[]> {
   const productIds = [...new Set(items.map((i) => i.productId))];
   const products = await Product.find({ _id: { $in: productIds } }).lean();
@@ -240,4 +239,14 @@ export async function getActiveOrders(now: Date = new Date()): Promise<OrderDto[
     .sort({ createdAt: 1 })
     .lean();
   return orders.map(toOrderDto);
+}
+
+/** Pedidos de un día del local (hoy, si no se indica fecha), con el resumen de ventas. */
+export async function getOrdersByDate(date?: string): Promise<AdminOrdersResponse> {
+  const settings = await getSettings();
+  const day = date ?? businessDate(settings.timezone ?? 'Europe/Madrid');
+  const orders = (await Order.find({ businessDate: day }).sort({ number: -1 }).lean()).map(
+    toOrderDto,
+  );
+  return { date: day, orders, stats: summarizeDay(orders) };
 }

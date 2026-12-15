@@ -1,4 +1,10 @@
-import { LOCALES, type Locale, type PublicSettings, type ServiceType } from '@comanda/shared';
+import {
+  LOCALES,
+  type Locale,
+  type PublicSettings,
+  type ServiceType,
+  type SettingsInput,
+} from '@comanda/shared';
 import { Settings } from '../models/index.js';
 import { optional } from './serialize.js';
 
@@ -42,4 +48,27 @@ export async function getPublicSettings(): Promise<PublicSettings> {
       warningSeconds: s.kiosk?.warningSeconds ?? DEFAULT_SETTINGS.kiosk.warningSeconds,
     },
   };
+}
+
+/** Todos los ajustes, incluidos los internos, para el panel de administración. */
+export async function getAdminSettings(): Promise<SettingsInput> {
+  const s = await getSettings();
+  // `locales` es fijo de la app, no un ajuste.
+  const { locales: _locales, ...settings } = await getPublicSettings();
+  return {
+    ...settings,
+    timezone: s.timezone ?? DEFAULT_SETTINGS.timezone,
+    kitchen: {
+      lateAfterMinutes: s.kitchen?.lateAfterMinutes ?? DEFAULT_SETTINGS.kitchen.lateAfterMinutes,
+    },
+  };
+}
+
+export async function updateSettings(input: SettingsInput): Promise<SettingsInput> {
+  // Los campos opcionales que no vienen se borran: así se puede quitar el logo o la reseña.
+  const unset = Object.fromEntries(
+    (['logoUrl', 'reviewUrl'] as const).filter((key) => !input[key]).map((key) => [key, 1]),
+  );
+  await Settings.updateOne({ key: 'main' }, { $set: input, $unset: unset }, { upsert: true });
+  return getAdminSettings();
 }
