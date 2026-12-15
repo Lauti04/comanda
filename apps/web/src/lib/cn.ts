@@ -1,4 +1,9 @@
-/** Une clases condicionales: cn('a', isOn && 'b') → 'a b'. */
+import { twMerge } from 'tailwind-merge';
+
+/**
+ * Une clases condicionales. Si dos clases de Tailwind chocan (por ejemplo justify-center y
+ * justify-between), gana la última: así un componente puede ajustar los estilos de otro.
+ */
 export function cn(...classes: (string | false | null | undefined)[]): string {
-  return classes.filter(Boolean).join(' ');
+  return twMerge(classes);
 }
