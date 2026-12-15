@@ -146,5 +146,57 @@
     "notFoundTitle": "We couldn't find this order",
     "notFoundText": "An order can only be tracked from the device it was placed on.",
     "readyTitle": "#{{number}} ready"
+  },
+  "auth": {
+    "title": "Staff sign-in",
+    "subtitle": "For the kitchen and venue management.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "logout": "Sign out",
+    "emailInvalid": "Enter a valid email",
+    "passwordRequired": "Enter your password",
+    "invalidCredentials": "Wrong email or password.",
+    "tooManyAttempts": "Too many attempts. Please try again in a few minutes.",
+    "forbiddenTitle": "You don't have access to this screen",
+    "forbiddenText": "Your user doesn't have permission. Sign in with another account."
+  },
+  "kitchen": {
+    "title": "Kitchen",
+    "columns": {
+      "received": "New",
+      "preparing": "Preparing",
+      "ready": "Ready"
+    },
+    "empty": {
+      "received": "No new orders",
+      "preparing": "Nothing in progress",
+      "ready": "Nothing to hand over"
+    },
+    "advance": {
+      "received": "Start",
+      "preparing": "Ready",
+      "ready": "Delivered"
+    },
+    "advanceLabel": "{{action}}: order {{number}}",
+    "back": "Move order {{number}} back",
+    "cancel": "Cancel order {{number}}",
+    "cancelTitle": "Cancel order {{number}}?",
+    "cancelText": "The customer will see that their order was cancelled. This can't be undone.",
+    "cancelConfirm": "Yes, cancel",
+    "cancelKeep": "No, go back",
+    "ticket": "Order {{number}}",
+    "takeaway": "Takeaway",
+    "dineIn": "Eat in",
+    "minutes": "{{count}} min",
+    "late": "Late",
+    "connected": "Live",
+    "reconnecting": "Reconnecting…",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "soundBlocked": "Tap the screen to enable sound",
+    "changed": "That order changed in the meantime. It's now up to date.",
+    "updateFailed": "Couldn't change the status. Please try again."
   }
 }

@@ -146,5 +146,57 @@
     "notFoundTitle": "No encontramos este pedido",
     "notFoundText": "Un pedido solo se puede seguir desde el dispositivo en el que se hizo.",
     "readyTitle": "#{{number}} listo"
+  },
+  "auth": {
+    "title": "Acceso del personal",
+    "subtitle": "Para la cocina y la administración del local.",
+    "email": "Email",
+    "password": "Contraseña",
+    "submit": "Entrar",
+    "submitting": "Entrando…",
+    "logout": "Cerrar sesión",
+    "emailInvalid": "Escribí un email válido",
+    "passwordRequired": "Escribí la contraseña",
+    "invalidCredentials": "Email o contraseña incorrectos.",
+    "tooManyAttempts": "Demasiados intentos. Probá de nuevo en unos minutos.",
+    "forbiddenTitle": "No tenés acceso a esta pantalla",
+    "forbiddenText": "Tu usuario no tiene permiso. Entrá con otra cuenta."
+  },
+  "kitchen": {
+    "title": "Cocina",
+    "columns": {
+      "received": "Nuevos",
+      "preparing": "Preparando",
+      "ready": "Listos"
+    },
+    "empty": {
+      "received": "Sin pedidos nuevos",
+      "preparing": "Nada en preparación",
+      "ready": "Nada para entregar"
+    },
+    "advance": {
+      "received": "Preparar",
+      "preparing": "Listo",
+      "ready": "Entregado"
+    },
+    "advanceLabel": "{{action}}: pedido {{number}}",
+    "back": "Volver atrás el pedido {{number}}",
+    "cancel": "Cancelar el pedido {{number}}",
+    "cancelTitle": "¿Cancelar el pedido {{number}}?",
+    "cancelText": "El cliente va a ver que su pedido se canceló. No se puede deshacer.",
+    "cancelConfirm": "Sí, cancelar",
+    "cancelKeep": "No, volver",
+    "ticket": "Pedido {{number}}",
+    "takeaway": "Para llevar",
+    "dineIn": "Comer aquí",
+    "minutes": "{{count}} min",
+    "late": "Demorado",
+    "connected": "En vivo",
+    "reconnecting": "Reconectando…",
+    "soundOn": "Sonido activado",
+    "soundOff": "Sonido desactivado",
+    "soundBlocked": "Tocá la pantalla para activar el sonido",
+    "changed": "Ese pedido cambió mientras tanto. Ya está actualizado.",
+    "updateFailed": "No se pudo cambiar el estado. Intentá de nuevo."
   }
 }

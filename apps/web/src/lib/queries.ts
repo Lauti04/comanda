@@ -1,9 +1,24 @@
-import type { MenuResponse, OrderDto, PublicSettings, TableInfo } from '@comanda/shared';
-import { QueryClient, useQuery } from '@tanstack/react-query';
+import type {
+  ActiveOrdersResponse,
+  MenuResponse,
+  OrderDto,
+  PublicSettings,
+  TableInfo,
+} from '@comanda/shared';
+import { MutationCache, QueryCache, QueryClient, useQuery } from '@tanstack/react-query';
 import { ApiError, apiFetch } from './api';
 
 export function createQueryClient() {
-  return new QueryClient({
+  // Si la sesión venció, cualquier respuesta 401 la da por cerrada y la ruta protegida
+  // lleva al login. (Un login fallido usa otro código y no pasa por acá.)
+  const onError = (error: unknown) => {
+    if (error instanceof ApiError && error.code === 'UNAUTHENTICATED') {
+      client.setQueryData(queryKeys.session, null);
+    }
+  };
+  const client = new QueryClient({
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
     defaultOptions: {
       queries: {
         staleTime: 30_000,
@@ -14,6 +29,7 @@ export function createQueryClient() {
       },
     },
   });
+  return client;
 }
 
 /** Claves de caché centralizadas: así invalidar desde otros lados no depende de strings sueltos. */
@@ -22,6 +38,8 @@ export const queryKeys = {
   menu: ['menu'] as const,
   table: (code: string) => ['table', code] as const,
   order: (id: string) => ['order', id] as const,
+  session: ['session'] as const,
+  activeOrders: ['staff', 'orders', 'active'] as const,
 };
 
 export function useSettings() {
@@ -56,6 +74,15 @@ export function useTrackedOrderQuery(id: string, token: string | undefined) {
         headers: { 'X-Order-Token': token ?? '' },
       }),
     enabled: Boolean(token),
+    refetchInterval: 30_000,
+  });
+}
+
+/** Pedidos en curso para la cocina. Los eventos en vivo lo actualizan; cada 30 s se refresca igual. */
+export function useActiveOrders() {
+  return useQuery({
+    queryKey: queryKeys.activeOrders,
+    queryFn: () => apiFetch<ActiveOrdersResponse>('/api/staff/orders/active'),
     refetchInterval: 30_000,
   });
 }
