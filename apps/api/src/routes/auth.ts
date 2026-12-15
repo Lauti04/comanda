@@ -16,12 +16,12 @@ import {
  * Cookie de sesión:
  * - httpOnly: el JavaScript de la página no puede leerla (protege ante XSS).
  * - sameSite strict: el navegador no la manda desde otros sitios (protege ante CSRF).
- * - secure en producción: solo viaja por HTTPS.
+ * - secure en producción: solo viaja por HTTPS (ver COOKIE_SECURE).
  */
 const cookieOptions = (): CookieOptions => ({
   httpOnly: true,
   sameSite: 'strict',
-  secure: getEnv().NODE_ENV === 'production',
+  secure: getEnv().COOKIE_SECURE,
   path: '/',
 });
 

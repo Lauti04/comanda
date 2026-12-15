@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 
 /**
@@ -8,38 +9,45 @@ const DEV_JWT_SECRET = 'solo-para-desarrollo-cambiar-en-produccion';
 /** Mismos valores que .env.example: son de la demo, no secretos. */
 const DEV_DEMO_PASSWORDS = { admin: 'demo-admin-1234', kitchen: 'demo-cocina-1234' };
 
-const envSchema = z
-  .object({
-    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-    MONGODB_URI: z.string().startsWith('mongodb').default('mongodb://localhost:27018/comanda'),
-    TRUST_PROXY: z
-      .enum(['true', 'false'])
-      .default('false')
-      .transform((v) => v === 'true'),
-    /**
-     * Secreto para firmar las sesiones (JWT). En desarrollo hay uno por defecto para que
-     * la demo arranque sin configurar nada; en producción es obligatorio cambiarlo.
-     */
-    JWT_SECRET: z.string().min(32).default(DEV_JWT_SECRET),
-    /**
-     * Contraseñas de los usuarios de la demo que crea el seed. Fuera de producción tienen
-     * un valor por defecto (ver .env.example); en producción, si faltan, no se crean.
-     */
-    DEMO_ADMIN_PASSWORD: z.string().min(8).optional(),
-    DEMO_KITCHEN_PASSWORD: z.string().min(8).optional(),
-    /** Carga los datos de la demo si la base está vacía. */
-    SEED_ON_START: z
-      .enum(['true', 'false'])
-      .default('true')
-      .transform((v) => v === 'true'),
-  })
-  .refine((env) => env.NODE_ENV !== 'production' || env.JWT_SECRET !== DEV_JWT_SECRET, {
-    message: 'En producción hay que definir JWT_SECRET con un valor propio',
-    path: ['JWT_SECRET'],
-  });
+/** Docker Compose pasa las variables sin definir como texto vacío: se tratan como ausentes. */
+const emptyAsMissing = (value: unknown) => (value === '' ? undefined : value);
 
-export type Env = z.infer<typeof envSchema>;
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  MONGODB_URI: z.string().startsWith('mongodb').default('mongodb://localhost:27018/comanda'),
+  TRUST_PROXY: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  /**
+   * Secreto para firmar las sesiones (JWT). Si falta, en desarrollo se usa uno fijo y en
+   * producción uno aleatorio por arranque: anda sin configurar nada y nunca es adivinable,
+   * a cambio de que el personal tenga que volver a entrar después de cada reinicio.
+   */
+  JWT_SECRET: z.preprocess(emptyAsMissing, z.string().min(32).optional()),
+  /** La cookie de sesión solo viaja por HTTPS. Por defecto, activado en producción. */
+  COOKIE_SECURE: z.preprocess(
+    emptyAsMissing,
+    z
+      .enum(['true', 'false'])
+      .transform((v) => v === 'true')
+      .optional(),
+  ),
+  /**
+   * Contraseñas de los usuarios de la demo que crea el seed. Fuera de producción tienen
+   * un valor por defecto (ver .env.example); en producción, si faltan, no se crean.
+   */
+  DEMO_ADMIN_PASSWORD: z.preprocess(emptyAsMissing, z.string().min(8).optional()),
+  DEMO_KITCHEN_PASSWORD: z.preprocess(emptyAsMissing, z.string().min(8).optional()),
+  /** Carga los datos de la demo si la base está vacía. */
+  SEED_ON_START: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
+});
+
+export type Env = z.infer<typeof envSchema> & { JWT_SECRET: string; COOKIE_SECURE: boolean };
 
 let current: Env | undefined;
 
@@ -55,8 +63,22 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     const details = result.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`);
     throw new Error(`Configuración inválida:\n${details.join('\n')}`);
   }
-  const env = result.data;
-  if (env.NODE_ENV !== 'production') {
+  const production = result.data.NODE_ENV === 'production';
+  if (production && result.data.JWT_SECRET === DEV_JWT_SECRET) {
+    throw new Error('Configuración inválida:\n  - JWT_SECRET: no uses el valor de desarrollo');
+  }
+  if (production && !result.data.JWT_SECRET) {
+    console.warn('JWT_SECRET sin definir: las sesiones se cierran cada vez que reinicia la API');
+  }
+
+  const env: Env = {
+    ...result.data,
+    JWT_SECRET:
+      result.data.JWT_SECRET ??
+      (production ? randomBytes(48).toString('base64url') : DEV_JWT_SECRET),
+    COOKIE_SECURE: result.data.COOKIE_SECURE ?? production,
+  };
+  if (!production) {
     env.DEMO_ADMIN_PASSWORD ??= DEV_DEMO_PASSWORDS.admin;
     env.DEMO_KITCHEN_PASSWORD ??= DEV_DEMO_PASSWORDS.kitchen;
   }
