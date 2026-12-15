@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration } from 'react-router';
 import { FullPageError, FullPageLoader } from '../components/ui/full-page-state';
 import { detectLocale, hasStoredLocale, setLocale } from '../i18n';
 import { useSettings } from '../lib/queries';
+import { OfflineBanner } from './offline-banner';
 import { applyTheme } from './theme';
 
 /**
@@ -28,6 +29,7 @@ export function RootLayout() {
 
   return (
     <>
+      <OfflineBanner />
       <Outlet />
       <ScrollRestoration />
     </>

@@ -23,11 +23,16 @@ export function createQueryClient() {
     defaultOptions: {
       queries: {
         staleTime: 30_000,
+        // Sin conexión igual se intenta: el service worker puede responder con la carta guardada.
+        networkMode: 'offlineFirst',
         // Un 404 no se arregla reintentando; un corte de red sí.
         retry: (failureCount, error) =>
           failureCount < 2 &&
           !(error instanceof ApiError && error.status >= 400 && error.status < 500),
       },
+      // Por defecto, sin conexión un envío queda en espera y sale solo más tarde. Un pedido
+      // no puede llegar a cocina media hora después: tiene que fallar y avisar en el momento.
+      mutations: { networkMode: 'always' },
     },
   });
   return client;

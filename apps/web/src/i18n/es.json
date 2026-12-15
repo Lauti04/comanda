@@ -9,7 +9,8 @@
   "errors": {
     "generic": "Algo salió mal.",
     "network": "No hay conexión con el servidor. Revisá tu conexión e intentá de nuevo.",
-    "notFound": "Esta página no existe."
+    "notFound": "Esta página no existe.",
+    "offline": "Sin conexión. Podés mirar la carta, pero para pedir hace falta internet."
   },
   "landing": {
     "eyebrow": "Proyecto de portfolio · demo en vivo",
@@ -64,8 +65,7 @@
     "decrease": "Uno menos",
     "increase": "Uno más",
     "empty": "La carta está vacía por ahora.",
-    "added": "{{name}} agregado al pedido",
-    "openProduct": "Ver {{name}}"
+    "added": "{{name}} agregado al pedido"
   },
   "cart": {
     "title": "Tu pedido",

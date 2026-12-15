@@ -9,7 +9,8 @@
   "errors": {
     "generic": "Something went wrong.",
     "network": "Can't reach the server. Check your connection and try again.",
-    "notFound": "This page doesn't exist."
+    "notFound": "This page doesn't exist.",
+    "offline": "You're offline. You can browse the menu, but ordering needs a connection."
   },
   "landing": {
     "eyebrow": "Portfolio project · live demo",
@@ -64,8 +65,7 @@
     "decrease": "One less",
     "increase": "One more",
     "empty": "The menu is empty for now.",
-    "added": "{{name}} added to your order",
-    "openProduct": "View {{name}}"
+    "added": "{{name}} added to your order"
   },
   "cart": {
     "title": "Your order",
