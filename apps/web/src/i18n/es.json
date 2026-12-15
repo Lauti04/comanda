@@ -65,7 +65,7 @@
     "decrease": "Uno menos",
     "increase": "Uno más",
     "empty": "La carta está vacía por ahora.",
-    "added": "{{name}} agregado al pedido"
+    "added": "Agregaste {{name}}"
   },
   "cart": {
     "title": "Tu pedido",

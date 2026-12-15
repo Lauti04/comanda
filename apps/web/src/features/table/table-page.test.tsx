@@ -54,7 +54,7 @@ describe('carta de la mesa', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: /Agregar/ }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByText('Kebab agregado al pedido')).toBeInTheDocument();
+    expect(screen.getByText('Agregaste Kebab')).toBeInTheDocument();
     expect(text(screen.getByRole('button', { name: /Ver pedido/ }))).toContain('14,00 €');
     expect(useCartStore.getState().lines).toEqual([
       expect.objectContaining({
