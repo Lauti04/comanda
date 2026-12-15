@@ -16,7 +16,7 @@ const api = (extra: Record<string, unknown> = {}) =>
 const text = (el: HTMLElement) => el.textContent?.replace(/\s/g, ' ');
 
 async function openProduct(name: string) {
-  await userEvent.click(await screen.findByRole('button', { name: `Ver ${name}` }));
+  await userEvent.click(await screen.findByRole('button', { name: new RegExp(`^${name}\\b`) }));
   return screen.getByRole('dialog');
 }
 
@@ -28,7 +28,7 @@ describe('carta de la mesa', () => {
     expect(await screen.findByText('Mesa 4')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Kebabs/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Postres/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Pizza vegetal · Agotado' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^Pizza vegetal.*Agotado/ })).toBeDisabled();
   });
 
   it('avisa si el QR es de una mesa que no existe', async () => {
@@ -114,6 +114,6 @@ describe('carta de la mesa', () => {
 
     expect(await screen.findByText('Table 4')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Desserts/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'View Ice cream' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Ice cream/ })).toBeInTheDocument();
   });
 });

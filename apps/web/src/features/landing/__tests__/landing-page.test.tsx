@@ -24,7 +24,7 @@ describe('portada de la demo', () => {
     mockApi();
     renderRoute('/');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'English' }));
+    await userEvent.click(await screen.findByRole('button', { name: /English/ }));
 
     expect(
       screen.getByRole('heading', { name: 'Self-ordering for any restaurant' }),

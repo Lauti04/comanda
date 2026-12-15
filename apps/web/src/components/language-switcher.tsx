@@ -15,14 +15,15 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     <div
       role="group"
       aria-label={t('common.language')}
-      className={cn('inline-flex rounded-full bg-stone-200/70 p-1', className)}
+      className={cn('inline-flex rounded-full bg-stone-200 p-1', className)}
     >
       {LOCALES.map((locale) => (
         <button
           key={locale}
           type="button"
           lang={locale}
-          aria-label={NAMES[locale]}
+          // Incluye el texto visible: quien usa control por voz dice lo que ve ("ES").
+          aria-label={`${LABELS[locale]} · ${NAMES[locale]}`}
           aria-pressed={current === locale}
           onClick={() => setLocale(locale)}
           className={cn(

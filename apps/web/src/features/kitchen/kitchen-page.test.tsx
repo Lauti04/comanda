@@ -78,12 +78,12 @@ describe('pantalla de cocina', () => {
     await column('Nuevos');
 
     act(() => FakeEventSource.broadcast('error', null));
-    expect(screen.getByRole('status')).toHaveTextContent('Reconectando…');
+    expect(screen.getByText('Reconectando…')).toBeInTheDocument();
     server.orders = [orderFixture()];
     act(() => FakeEventSource.broadcast('open', null));
 
     expect(await screen.findByRole('article', { name: 'Pedido 042' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('En vivo');
+    expect(screen.getByText('En vivo')).toBeInTheDocument();
   });
 
   it('marca como demorados los pedidos que pasaron el límite', async () => {

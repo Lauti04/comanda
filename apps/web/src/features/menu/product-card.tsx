@@ -8,6 +8,7 @@ import { TagBadges } from './product-badges';
 /**
  * Tarjeta de producto. En el celular es horizontal (texto a la izquierda, foto chica a la
  * derecha) para que entren más productos en pantalla; desde sm pasa a vertical con foto arriba.
+ * Sin aria-label a propósito: así el lector de pantalla anuncia también la descripción y el precio.
  */
 export function ProductCard({ product, onOpen }: { product: MenuProduct; onOpen: () => void }) {
   const { t } = useTranslation();
@@ -21,9 +22,6 @@ export function ProductCard({ product, onOpen }: { product: MenuProduct; onOpen:
       type="button"
       onClick={onOpen}
       disabled={!product.available}
-      aria-label={
-        product.available ? t('menu.openProduct', { name }) : `${name} · ${t('menu.soldOut')}`
-      }
       className={cn(
         'group flex h-full w-full gap-4 rounded-3xl bg-white p-3 text-left shadow-sm ring-1 ring-stone-200 transition',
         'hover:shadow-md hover:ring-brand-muted disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:ring-stone-200',

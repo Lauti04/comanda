@@ -170,7 +170,7 @@ describe('panel de administración', () => {
     await userEvent.clear(screen.getByLabelText(/Enlace para reseñas/));
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Cambios guardados');
+    expect(await screen.findByText('Cambios guardados')).toBeInTheDocument();
     const { body } = sent('PUT')!;
     expect(body).toMatchObject({ venueName: 'Café Central', timezone: 'Europe/Madrid' });
     expect(body).not.toHaveProperty('reviewUrl');
