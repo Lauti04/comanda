@@ -2,6 +2,8 @@
 
 App de autopedido para cualquier local de comida (hamburguesería, kebab, pizzería, cafetería, bar): el cliente pide desde el celular (QR de la mesa) o desde un tótem, y el pedido llega al instante a una pantalla de cocina. El mismo código se adapta a celular, tablet, tótem vertical y PC.
 
+> Este es el plan con el que empezó el proyecto. Algunos detalles cambiaron al construirlo: el [README](../README.md) describe el resultado.
+
 > Proyecto de portfolio, escrito desde cero. Sin pagos, sin integraciones externas y sin datos personales de clientes.
 
 ---
