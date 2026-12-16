@@ -8,9 +8,9 @@ import { SESSION_COOKIE, verifySession } from '../services/auth.js';
  * 401 si no hay sesión (hay que iniciarla); 403 si la hay pero el rol no alcanza.
  */
 export function requireAuth(...roles: UserRole[]): RequestHandler {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const token: unknown = req.cookies?.[SESSION_COOKIE];
-    const user = typeof token === 'string' ? verifySession(token) : null;
+    const user = typeof token === 'string' ? await verifySession(token) : null;
     if (!user) throw new HttpError(401, 'UNAUTHENTICATED', 'Iniciá sesión para continuar');
     if (roles.length > 0 && !roles.includes(user.role)) {
       throw new HttpError(403, 'FORBIDDEN', 'No tenés permiso para esta acción');

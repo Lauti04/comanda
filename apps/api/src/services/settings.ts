@@ -5,8 +5,13 @@ import {
   type ServiceType,
   type SettingsInput,
 } from '@comanda/shared';
+import { getEnv } from '../config/env.js';
 import { Settings } from '../models/index.js';
+import { deleteUnusedImages } from './images.js';
 import { optional } from './serialize.js';
+
+/** Cada cuánto se restablecen los datos de la demo pública. */
+export const DEMO_RESET_MINUTES = 60;
 
 export const DEFAULT_SETTINGS = {
   venueName: 'Mi local',
@@ -47,14 +52,15 @@ export async function getPublicSettings(): Promise<PublicSettings> {
       idleSeconds: s.kiosk?.idleSeconds ?? DEFAULT_SETTINGS.kiosk.idleSeconds,
       warningSeconds: s.kiosk?.warningSeconds ?? DEFAULT_SETTINGS.kiosk.warningSeconds,
     },
+    ...(getEnv().DEMO_MODE && { demo: { resetMinutes: DEMO_RESET_MINUTES } }),
   };
 }
 
 /** Todos los ajustes, incluidos los internos, para el panel de administración. */
 export async function getAdminSettings(): Promise<SettingsInput> {
   const s = await getSettings();
-  // `locales` es fijo de la app, no un ajuste.
-  const { locales: _locales, ...settings } = await getPublicSettings();
+  // `locales` y `demo` son de la instalación, no ajustes del local.
+  const { locales: _locales, demo: _demo, ...settings } = await getPublicSettings();
   return {
     ...settings,
     timezone: s.timezone ?? DEFAULT_SETTINGS.timezone,
@@ -70,5 +76,6 @@ export async function updateSettings(input: SettingsInput): Promise<SettingsInpu
     (['logoUrl', 'reviewUrl'] as const).filter((key) => !input[key]).map((key) => [key, 1]),
   );
   await Settings.updateOne({ key: 'main' }, { $set: input, $unset: unset }, { upsert: true });
+  await deleteUnusedImages();
   return getAdminSettings();
 }

@@ -16,10 +16,11 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   MONGODB_URI: z.string().startsWith('mongodb').default('mongodb://localhost:27018/comanda'),
-  TRUST_PROXY: z
-    .enum(['true', 'false'])
-    .default('false')
-    .transform((v) => v === 'true'),
+  /**
+   * Cuántos proxies hay delante de la API (0 = ninguno). Con ese dato se sabe la IP real de
+   * cada cliente, que es lo que cuentan los límites de intentos.
+   */
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   /**
    * Secreto para firmar las sesiones (JWT). Si falta, en desarrollo se usa uno fijo y en
    * producción uno aleatorio por arranque: anda sin configurar nada y nunca es adivinable,
@@ -40,6 +41,16 @@ const envSchema = z.object({
    */
   DEMO_ADMIN_PASSWORD: z.preprocess(emptyAsMissing, z.string().min(8).optional()),
   DEMO_KITCHEN_PASSWORD: z.preprocess(emptyAsMissing, z.string().min(8).optional()),
+  /**
+   * Demo pública: se entra sin contraseña y los datos se BORRAN y se vuelven a cargar al
+   * arrancar y cada hora. Nunca activarlo en un local de verdad.
+   */
+  DEMO_MODE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  /** Carpeta de la web compilada, para servir todo desde la API (imagen `app`). */
+  WEB_DIST: z.preprocess(emptyAsMissing, z.string().optional()),
   /** Carga los datos de la demo si la base está vacía. */
   SEED_ON_START: z
     .enum(['true', 'false'])

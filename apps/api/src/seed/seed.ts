@@ -1,5 +1,15 @@
+import { randomBytes } from 'node:crypto';
 import { getEnv } from '../config/env.js';
-import { Category, Counter, Order, Product, Settings, Table, User } from '../models/index.js';
+import {
+  Category,
+  Counter,
+  Image,
+  Order,
+  Product,
+  Settings,
+  Table,
+  User,
+} from '../models/index.js';
 import { hashPassword } from '../services/auth.js';
 import { toMenuProduct } from '../services/menu.js';
 import { createOrder } from '../services/orders.js';
@@ -26,7 +36,7 @@ export async function seedDemoData(): Promise<{
     Settings.deleteMany({}),
     Order.deleteMany({}),
     Counter.deleteMany({}),
-    User.deleteMany({ email: { $in: DEMO_USERS.map((u) => u.email) } }),
+    Image.deleteMany({}),
   ]);
 
   await Settings.create({ key: 'main', ...DEMO_SETTINGS });
@@ -108,15 +118,24 @@ async function seedDemoOrders(): Promise<void> {
   }
 }
 
-/** Crea los usuarios de la demo con las contraseñas de la configuración (si las hay). */
+/**
+ * Crea los usuarios de la demo con las contraseñas de la configuración (si las hay). Si ya
+ * existen los actualiza, sin cambiarles el id: así no se corta la sesión de quien está probando.
+ */
 async function seedDemoUsers(): Promise<number> {
   const env = getEnv();
   const passwords = { admin: env.DEMO_ADMIN_PASSWORD, kitchen: env.DEMO_KITCHEN_PASSWORD };
   let created = 0;
   for (const user of DEMO_USERS) {
-    const password = passwords[user.role];
+    // En la demo pública se entra con un botón: sin contraseña configurada, va una que nadie sabe.
+    const password =
+      passwords[user.role] ?? (env.DEMO_MODE ? randomBytes(24).toString('base64url') : undefined);
     if (!password) continue;
-    await User.create({ ...user, passwordHash: await hashPassword(password) });
+    await User.updateOne(
+      { email: user.email },
+      { $set: { role: user.role, passwordHash: await hashPassword(password) } },
+      { upsert: true },
+    );
     created++;
   }
   return created;

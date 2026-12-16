@@ -32,6 +32,12 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
+  // Cuerpo más grande que el límite (lo detectan express.json() y express.raw()).
+  if (err?.type === 'entity.too.large') {
+    res.status(413).json({ error: { code: 'TOO_LARGE', message: 'El envío es demasiado grande' } });
+    return;
+  }
+
   if (err instanceof mongoose.Error.CastError) {
     res.status(400).json({ error: { code: 'INVALID_ID', message: 'Id inválido' } });
     return;

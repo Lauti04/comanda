@@ -1,20 +1,28 @@
 import {
   availabilityInputSchema,
   categoryInputSchema,
+  createUserSchema,
   dateSchema,
+  IMAGE_TYPES,
+  LIMITS,
   objectIdSchema,
   productInputSchema,
   reorderInputSchema,
   settingsInputSchema,
   tableInputSchema,
+  updateUserSchema,
 } from '@comanda/shared';
-import { type Request, Router } from 'express';
-import { requireAuth } from '../middleware/auth.js';
+import express, { type Request, Router } from 'express';
+import { currentUser, requireAuth } from '../middleware/auth.js';
+import { blockExternalLinksInDemo, blockInDemo } from '../middleware/demo.js';
 import { parseParam, validateBody } from '../middleware/validate.js';
 import * as menu from '../services/admin-menu.js';
 import * as tables from '../services/admin-tables.js';
+import * as users from '../services/admin-users.js';
+import { saveImage } from '../services/images.js';
 import { getOrdersByDate } from '../services/orders.js';
 import { getAdminSettings, updateSettings } from '../services/settings.js';
+import { startSession } from './auth.js';
 
 /** Panel de administración. Todo acá exige el rol admin. */
 export const adminRouter = Router();
@@ -49,16 +57,18 @@ adminRouter.delete('/categories/:id', async (req, res) => {
   res.status(204).end();
 });
 
+const productBody = [validateBody(productInputSchema), blockExternalLinksInDemo];
+
 adminRouter.put('/products/order', validateBody(reorderInputSchema), async (req, res) => {
   await menu.reorder('products', req.body.ids);
   res.status(204).end();
 });
 
-adminRouter.post('/products', validateBody(productInputSchema), async (req, res) => {
+adminRouter.post('/products', ...productBody, async (req, res) => {
   res.status(201).json(await menu.createProduct(req.body));
 });
 
-adminRouter.put('/products/:id', validateBody(productInputSchema), async (req, res) => {
+adminRouter.put('/products/:id', ...productBody, async (req, res) => {
   res.json(await menu.updateProduct(idParam(req), req.body));
 });
 
@@ -110,6 +120,42 @@ adminRouter.get('/settings', async (_req, res) => {
   res.json(await getAdminSettings());
 });
 
-adminRouter.put('/settings', validateBody(settingsInputSchema), async (req, res) => {
-  res.json(await updateSettings(req.body));
+adminRouter.put(
+  '/settings',
+  validateBody(settingsInputSchema),
+  blockExternalLinksInDemo,
+  async (req, res) => {
+    res.json(await updateSettings(req.body));
+  },
+);
+
+// --- Fotos ---
+
+// La imagen va tal cual en el cuerpo de la request: no hace falta un formulario multipart.
+const imageBody = express.raw({ type: [...IMAGE_TYPES], limit: LIMITS.maxImageBytes });
+
+adminRouter.post('/images', blockInDemo, imageBody, async (req, res) => {
+  res.status(201).json(await saveImage(req.body));
+});
+
+// --- Personal ---
+
+adminRouter.get('/users', async (_req, res) => {
+  res.json(await users.listUsers());
+});
+
+adminRouter.post('/users', blockInDemo, validateBody(createUserSchema), async (req, res) => {
+  res.status(201).json(await users.createUser(req.body));
+});
+
+adminRouter.put('/users/:id', blockInDemo, validateBody(updateUserSchema), async (req, res) => {
+  const session = await users.updateUser(idParam(req), req.body, currentUser(res));
+  // Quien cambia su propia contraseña sigue adentro; sus otros dispositivos no.
+  if (session.user.id === currentUser(res).id) startSession(res, session);
+  res.json(session.user);
+});
+
+adminRouter.delete('/users/:id', blockInDemo, async (req, res) => {
+  await users.deleteUser(idParam(req), currentUser(res));
+  res.status(204).end();
 });

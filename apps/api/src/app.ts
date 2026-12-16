@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import { serveWeb } from './middleware/web.js';
 import { eventsRouter } from './routes/events.js';
 import { adminRouter } from './routes/admin.js';
 import { createAuthRouter } from './routes/auth.js';
@@ -11,8 +12,10 @@ import { publicRouter } from './routes/public.js';
 import { staffRouter } from './routes/staff.js';
 
 export interface AppOptions {
-  /** Detrás de nginx: confiar en X-Forwarded-For para conocer la IP real del cliente. */
-  trustProxy?: boolean;
+  /** Cuántos proxies hay delante: de X-Forwarded-For se toma la IP que agregó el primero. */
+  trustProxy?: number;
+  /** Carpeta de la web compilada, si la sirve la propia API. */
+  webDist?: string;
   maxOrdersPerMinute?: number;
   /** Intentos de login fallidos por IP cada 15 minutos. */
   maxLoginAttempts?: number;
@@ -25,8 +28,24 @@ export interface AppOptions {
 export function createApp(options: AppOptions = {}) {
   const app = express();
 
-  if (options.trustProxy) app.set('trust proxy', 1);
-  app.use(helmet());
+  if (options.trustProxy) app.set('trust proxy', options.trustProxy);
+  app.use(
+    helmet({
+      // La web solo carga código y estilos propios. Las fotos de la carta pueden ser de otro sitio.
+      // Mismas reglas que docker/nginx.conf.
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: {
+          defaultSrc: ["'self'"],
+          imgSrc: ["'self'", 'https:', 'data:', 'blob:'],
+          objectSrc: ["'none'"],
+          baseUri: ["'self'"],
+          formAction: ["'self'"],
+          frameAncestors: ["'none'"],
+        },
+      },
+    }),
+  );
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
@@ -45,6 +64,7 @@ export function createApp(options: AppOptions = {}) {
   app.use('/api/events', eventsRouter);
 
   app.use('/api', notFoundHandler);
+  if (options.webDist) app.use(serveWeb(options.webDist));
   app.use(errorHandler);
 
   return app;

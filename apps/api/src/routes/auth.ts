@@ -1,11 +1,14 @@
-import { loginSchema, type SessionUser } from '@comanda/shared';
-import { type CookieOptions, Router } from 'express';
+import { demoLoginSchema, loginSchema, type SessionUser } from '@comanda/shared';
+import { type CookieOptions, type Response, Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { getEnv } from '../config/env.js';
 import { HttpError } from '../errors.js';
 import { currentUser, requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
+import { DEMO_USERS } from '../seed/demo-data.js';
 import {
+  getSessionByEmail,
+  type Session,
   SESSION_COOKIE,
   SESSION_TTL_SECONDS,
   signSession,
@@ -25,6 +28,14 @@ const cookieOptions = (): CookieOptions => ({
   path: '/',
 });
 
+/** Guarda la sesión en la cookie. */
+export function startSession(res: Response, session: Session): void {
+  res.cookie(SESSION_COOKIE, signSession(session), {
+    ...cookieOptions(),
+    maxAge: SESSION_TTL_SECONDS * 1000,
+  });
+}
+
 export function createAuthRouter(options: { maxLoginAttempts: number }) {
   const router = Router();
 
@@ -40,15 +51,22 @@ export function createAuthRouter(options: { maxLoginAttempts: number }) {
   });
 
   router.post('/login', loginLimiter, validateBody(loginSchema), async (req, res) => {
-    const user = await verifyCredentials(req.body.email, req.body.password);
+    const session = await verifyCredentials(req.body.email, req.body.password);
     // Mismo mensaje para email inexistente o contraseña incorrecta: no se revela cuál falló.
-    if (!user) throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email o contraseña incorrectos');
+    if (!session) throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email o contraseña incorrectos');
 
-    res.cookie(SESSION_COOKIE, signSession(user), {
-      ...cookieOptions(),
-      maxAge: SESSION_TTL_SECONDS * 1000,
-    });
-    res.json({ user } satisfies { user: SessionUser });
+    startSession(res, session);
+    res.json({ user: session.user } satisfies { user: SessionUser });
+  });
+
+  // Entrada con un toque a la demo pública. Fuera de DEMO_MODE la ruta no existe.
+  router.post('/demo', validateBody(demoLoginSchema), async (req, res, next) => {
+    if (!getEnv().DEMO_MODE) return next();
+    const demoUser = DEMO_USERS.find((user) => user.role === req.body.role);
+    const session = demoUser && (await getSessionByEmail(demoUser.email));
+    if (!session) throw new HttpError(503, 'DEMO_NOT_READY', 'La demo se está preparando');
+    startSession(res, session);
+    res.json({ user: session.user } satisfies { user: SessionUser });
   });
 
   router.post('/logout', (_req, res) => {

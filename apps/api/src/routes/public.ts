@@ -1,8 +1,9 @@
-import { tableCodeSchema, type TableInfo } from '@comanda/shared';
+import { objectIdSchema, tableCodeSchema, type TableInfo } from '@comanda/shared';
 import { Router } from 'express';
 import { notFound } from '../errors.js';
 import { parseParam } from '../middleware/validate.js';
 import { Table } from '../models/index.js';
+import { getImage } from '../services/images.js';
 import { getPublicMenu } from '../services/menu.js';
 import { getBoard } from '../services/orders.js';
 import { getPublicSettings } from '../services/settings.js';
@@ -25,6 +26,13 @@ publicRouter.get('/tables/:code', async (req, res) => {
 
   const body: TableInfo = { number: table.number };
   res.json(body);
+});
+
+/** Fotos subidas desde el panel. Cada una tiene su propia dirección y nunca cambia. */
+publicRouter.get('/images/:id', async (req, res) => {
+  const image = await getImage(parseParam(objectIdSchema, req.params.id));
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  res.type(image.contentType).send(image.data);
 });
 
 /** Pantalla de retiro: números en preparación y listos. */

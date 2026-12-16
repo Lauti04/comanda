@@ -1,6 +1,7 @@
 import type { AdminMenuResponse, CategoryInput, MenuProduct, ProductInput } from '@comanda/shared';
 import { badRequest, HttpError, notFound } from '../errors.js';
 import { Category, Product } from '../models/index.js';
+import { deleteUnusedImages } from './images.js';
 import { toMenuProduct } from './menu.js';
 import { cleanText, optional } from './serialize.js';
 
@@ -86,6 +87,7 @@ export async function updateProduct(id: string, input: ProductInput): Promise<Me
   if (!product) throw productNotFound();
   product.set(toDocument(input));
   await product.save();
+  await deleteUnusedImages();
   return toMenuProduct(product.toObject());
 }
 
@@ -98,6 +100,7 @@ export async function setProductAvailability(id: string, available: boolean): Pr
 export async function deleteProduct(id: string): Promise<void> {
   const deleted = await Product.findByIdAndDelete(id);
   if (!deleted) throw productNotFound();
+  await deleteUnusedImages();
 }
 
 /** Guarda el orden de la lista: la posición de cada id pasa a ser su sortOrder. */

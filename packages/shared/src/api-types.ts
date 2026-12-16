@@ -27,6 +27,8 @@ export interface PublicSettings {
   serviceTypes: ServiceType[];
   reviewUrl?: string;
   kiosk: { idleSeconds: number; warningSeconds: number };
+  /** Solo en la demo pública: cada cuánto se restablecen los datos. */
+  demo?: { resetMinutes: number };
 }
 
 /** Un producto de la carta. Sirve directamente como entrada de priceOrderItem. */
@@ -132,6 +134,11 @@ export interface AdminTable {
   /** Código aleatorio que va en el QR. */
   code: string;
   active: boolean;
+}
+
+/** Respuesta al subir una imagen: su dirección, lista para usar en un producto. */
+export interface UploadedImage {
+  url: string;
 }
 
 /** Pedidos de un día del local, del más nuevo al más viejo, con su resumen. */

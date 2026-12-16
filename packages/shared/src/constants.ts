@@ -34,6 +34,10 @@ export type ServiceType = (typeof SERVICE_TYPES)[number];
 export const USER_ROLES = ['admin', 'kitchen'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
+/** Formatos de imagen que se pueden subir. SVG queda afuera: puede llevar código adentro. */
+export const IMAGE_TYPES = ['image/webp', 'image/jpeg', 'image/png'] as const;
+export type ImageType = (typeof IMAGE_TYPES)[number];
+
 /** Límites compartidos entre la validación del front y la del back. */
 export const LIMITS = {
   maxItemsPerOrder: 30,
@@ -41,4 +45,5 @@ export const LIMITS = {
   maxOptionGroupsPerProduct: 10,
   maxOptionsPerGroup: 30,
   maxPriceCents: 100_000,
+  maxImageBytes: 1_000_000,
 } as const;

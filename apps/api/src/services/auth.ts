@@ -1,6 +1,7 @@
 import type { SessionUser, UserRole } from '@comanda/shared';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { isValidObjectId } from 'mongoose';
 import { getEnv } from '../config/env.js';
 import { User } from '../models/index.js';
 
@@ -20,39 +21,63 @@ let dummyHash: string | undefined;
 const getDummyHash = () =>
   (dummyHash ??= bcrypt.hashSync('contraseña-inexistente', bcryptRounds()));
 
-/** Devuelve el usuario si email y contraseña coinciden, o null. */
-export async function verifyCredentials(
-  email: string,
-  password: string,
-): Promise<SessionUser | null> {
+export interface Session {
+  user: SessionUser;
+  sessionVersion: number;
+}
+
+const toSession = (user: {
+  _id: unknown;
+  email: string;
+  role: UserRole;
+  sessionVersion?: number;
+}): Session => ({
+  user: { id: String(user._id), email: user.email, role: user.role },
+  sessionVersion: user.sessionVersion ?? 0,
+});
+
+/** Devuelve la sesión si email y contraseña coinciden, o null. */
+export async function verifyCredentials(email: string, password: string): Promise<Session | null> {
   const user = await User.findOne({ email }).select('+passwordHash').lean();
   const valid = await bcrypt.compare(password, user?.passwordHash ?? getDummyHash());
   if (!user || !valid) return null;
-  return { id: String(user._id), email: user.email, role: user.role };
+  return toSession(user);
+}
+
+/** Sesión para entrar a la demo con un toque, sin contraseña. Solo se usa en DEMO_MODE. */
+export async function getSessionByEmail(email: string): Promise<Session | null> {
+  const user = await User.findOne({ email }).lean();
+  return user && toSession(user);
 }
 
 interface SessionClaims {
   sub: string;
-  email: string;
-  role: UserRole;
+  /** Versión de la sesión del usuario cuando entró. */
+  v: number;
 }
 
-export function signSession(user: SessionUser): string {
-  const claims: SessionClaims = { sub: user.id, email: user.email, role: user.role };
+export function signSession({ user, sessionVersion }: Session): string {
+  const claims: SessionClaims = { sub: user.id, v: sessionVersion };
   return jwt.sign(claims, getEnv().JWT_SECRET, {
     expiresIn: SESSION_TTL_SECONDS,
     algorithm: 'HS256',
   });
 }
 
-/** Valida la firma y la fecha de vencimiento. Devuelve null si el token no sirve. */
-export function verifySession(token: string): SessionUser | null {
+/**
+ * Valida la firma y el vencimiento, y después consulta al usuario: si lo borraron o le
+ * cambiaron la contraseña o el rol, la sesión deja de servir en el momento y no a las 12 horas.
+ */
+export async function verifySession(token: string): Promise<SessionUser | null> {
+  let claims: SessionClaims;
   try {
-    const claims = jwt.verify(token, getEnv().JWT_SECRET, {
-      algorithms: ['HS256'],
-    }) as SessionClaims;
-    return { id: claims.sub, email: claims.email, role: claims.role };
+    claims = jwt.verify(token, getEnv().JWT_SECRET, { algorithms: ['HS256'] }) as SessionClaims;
   } catch {
     return null;
   }
+  if (!isValidObjectId(claims.sub)) return null;
+  const user = await User.findById(claims.sub).lean();
+  if (!user) return null;
+  const session = toSession(user);
+  return session.sessionVersion === claims.v ? session.user : null;
 }

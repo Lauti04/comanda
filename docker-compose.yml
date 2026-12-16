@@ -25,7 +25,7 @@ services:
         condition: service_healthy
     environment:
       MONGODB_URI: mongodb://mongo:27017/comanda
-      TRUST_PROXY: 'true'
+      TRUST_PROXY: '1'
       JWT_SECRET: ${JWT_SECRET:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-demo-admin-1234}
