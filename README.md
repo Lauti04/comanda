@@ -14,7 +14,9 @@ Proyecto de portfolio, escrito desde cero. No tiene pagos ni integraciones exter
 
 ## Probarla
 
-Solo hace falta Docker:
+**Demo en línea: <https://comanda-1qvn.onrender.com>**. Se entra a la cocina y al panel con un botón, sin contraseña. Si hace rato que nadie la usa, tarda alrededor de un minuto en abrir.
+
+Para levantarla en tu máquina solo hace falta Docker:
 
 ```bash
 docker compose up --build
