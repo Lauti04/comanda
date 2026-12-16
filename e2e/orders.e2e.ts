@@ -92,3 +92,59 @@ test('la carta se puede ver sin conexión, pero el pedido avisa que no salió', 
   await page.getByRole('button', { name: /^Enviar pedido/ }).click();
   await expect(page.getByText('Tu pedido llegó a cocina.')).toBeVisible();
 });
+
+test('una foto subida desde el panel se ve en la carta', async ({ page, browser }) => {
+  await page.setViewportSize(VIEWPORTS.desktop);
+  await loginAs(page, 'admin', '/admin');
+  await page.getByRole('link', { name: 'Carta' }).click();
+  await page.getByRole('link', { name: /Baklava/ }).click();
+
+  // Una foto grande: el navegador la tiene que achicar antes de subirla.
+  const photo = await page.screenshot({ scale: 'device', fullPage: true });
+  const uploaded = page.waitForRequest('**/api/admin/images');
+  await page
+    .getByLabel('Elegir una imagen')
+    .setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: photo });
+  expect((await uploaded).headers()['content-type']).toBe('image/webp');
+  await expect(page.getByLabel(/Dirección de la imagen/).last()).toHaveValue(/^\/api\/public/);
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page).toHaveURL('/admin/menu');
+
+  const customer = await (await browser.newContext()).newPage();
+  await customer.goto('/t/demo-mesa-01');
+  const image = customer.getByRole('button', { name: /^Baklava/ }).locator('img');
+  await image.scrollIntoViewIfNeeded();
+  await expect(image).toHaveAttribute('src', /^\/api\/public\/images\//);
+  await expect
+    .poll(() =>
+      image.evaluate((img: HTMLImageElement) => Math.max(img.naturalWidth, img.naturalHeight)),
+    )
+    .toBe(1200);
+});
+
+test('un usuario nuevo entra, y al borrarlo pierde el acceso', async ({ page, browser }) => {
+  const email = `turno-${Date.now()}@test.local`;
+  const password = 'clave-de-prueba';
+  await page.setViewportSize(VIEWPORTS.desktop);
+  await loginAs(page, 'admin', '/admin');
+  await page.getByRole('link', { name: 'Personal' }).click();
+  await page.getByRole('button', { name: 'Agregar usuario' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Agregar usuario' });
+  await dialog.getByLabel('Email').fill(email);
+  await dialog.getByLabel('Contraseña').fill(password);
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText(email)).toBeVisible();
+
+  const cook = await (await browser.newContext()).newPage();
+  await cook.goto('/kitchen');
+  await cook.getByLabel('Email').fill(email);
+  await cook.getByLabel('Contraseña').fill(password);
+  await cook.getByRole('button', { name: 'Entrar' }).click();
+  await expect(cook.getByRole('heading', { name: 'Cocina' })).toBeVisible();
+
+  await page.getByRole('button', { name: `Borrar ${email}` }).click();
+  await page.getByRole('button', { name: 'Borrar', exact: true }).click();
+  await expect(page.getByText(email)).toBeHidden();
+  await cook.reload();
+  await expect(cook.getByRole('heading', { name: 'Acceso del personal' })).toBeVisible();
+});

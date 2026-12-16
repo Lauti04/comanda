@@ -13,6 +13,24 @@ async function expectAccessible(page: Page) {
   expect(summary).toEqual([]);
 }
 
+/**
+ * La política de seguridad (CSP) no tiene que bloquear nada propio. Solo prueba algo contra un
+ * servidor que la envía: ver E2E_URL en playwright.config.ts.
+ */
+test('la política de seguridad no bloquea nada de la app', async ({ page }) => {
+  const violations: string[] = [];
+  page.on('console', (message) => {
+    if (message.text().includes('Content Security Policy')) violations.push(message.text());
+  });
+  for (const path of ['/', '/t/demo-mesa-01', '/kiosk', '/board']) {
+    await page.goto(path, { waitUntil: 'load' });
+    await expect(page.getByText('Comanda Burger & Kebab').first()).toBeVisible();
+  }
+  await loginAs(page, 'admin', '/admin/settings');
+  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible();
+  expect(violations).toEqual([]);
+});
+
 // Sin animaciones: a mitad de una transición el contraste medido no es el real.
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
@@ -69,7 +87,7 @@ test('cocina', async ({ page }) => {
 test('panel de administración', async ({ page }) => {
   await page.setViewportSize(VIEWPORTS.desktop);
   await loginAs(page, 'admin', '/admin');
-  for (const name of ['Pedidos', 'Carta', 'Mesas', 'Ajustes']) {
+  for (const name of ['Pedidos', 'Carta', 'Mesas', 'Personal', 'Ajustes']) {
     await page.getByRole('navigation').getByRole('link', { name }).click();
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
     await expectAccessible(page);
