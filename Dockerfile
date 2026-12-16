@@ -1,5 +1,7 @@
-# Un solo Dockerfile con dos imágenes finales: `api` (Node) y `web` (nginx).
-# Comparten la instalación y la compilación, porque las dos usan packages/shared.
+# Un solo Dockerfile con tres imágenes finales, que comparten instalación y compilación:
+# - `api` (Node) y `web` (nginx): las que usa Docker Compose.
+# - `app`: todo en un contenedor, para servicios de hosting como Render. Va última porque es la
+#   que se construye si no se indica ninguna.
 
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -34,3 +36,7 @@ FROM nginxinc/nginx-unprivileged:stable-alpine AS web
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 8080
+
+FROM api AS app
+COPY --from=build /app/apps/web/dist /app/web
+ENV WEB_DIST=/app/web

@@ -1,0 +1,21 @@
+# Demo pública en Render (https://render.com/docs/blueprint-spec). Paso a paso: docs/DEPLOY.md
+services:
+  - type: web
+    name: comanda
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    # Publica los cambios de main solo si pasaron los tests de GitHub.
+    autoDeployTrigger: checksPass
+    envVars:
+      # ¡Borra y recarga los datos cada hora! Sacalo si vas a usar la app en un local de verdad.
+      - key: DEMO_MODE
+        value: 'true'
+      - key: TRUST_PROXY
+        value: '1'
+      - key: JWT_SECRET
+        generateValue: true
+      # Cadena de conexión de MongoDB Atlas. Render la pide al crear el servicio.
+      - key: MONGODB_URI
+        sync: false
