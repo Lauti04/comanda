@@ -1,5 +1,7 @@
 # Comanda
 
+[![CI](https://github.com/Lauti04/comanda/actions/workflows/ci.yml/badge.svg)](https://github.com/Lauti04/comanda/actions/workflows/ci.yml)
+
 Carta digital y autopedido para cualquier local de comida: hamburguesería, kebab, pizzería, cafetería o bar. El cliente pide desde el celular (QR de la mesa) o desde un tótem, y el pedido aparece al instante en la pantalla de la cocina.
 
 Proyecto de portfolio, escrito desde cero. No tiene pagos ni integraciones externas, y **no guarda datos personales de clientes**.
@@ -36,7 +38,7 @@ Abrí <http://localhost:8080>. La portada enlaza a todas las pantallas y la base
 - **Tótem**: pregunta si es para comer ahí o para llevar, tiene botones grandes y vuelve solo al inicio si nadie lo usa.
 - **Cocina en vivo**: pedidos por estado, aviso sonoro y marca de demorados.
 - **Pantalla de retiro** para una TV, con los números en preparación y listos.
-- **Panel de administración**: ventas del día, editor de la carta, "agotado" con un toque, mesas con sus QR para imprimir, y marca, moneda e idioma del local.
+- **Panel de administración**: ventas del día, editor de la carta, "agotado" con un toque, fotos, mesas con sus QR para imprimir, usuarios del personal, y marca, moneda e idioma del local.
 - **Responsive**: celular, tablet, tótem vertical, PC y TV.
 - **Español e inglés**, tanto la interfaz como la carta.
 - **Instalable (PWA)**: la carta se puede ver sin conexión. Para pedir hace falta internet, y la app lo avisa.
@@ -90,7 +92,9 @@ e2e               recorridos completos, accesibilidad y capturas
 
 **Sin datos personales.** No hay campos de nombre, teléfono ni notas libres. El cliente sigue su pedido con un código aleatorio que recibe al hacerlo, así nadie ve pedidos ajenos cambiando el número en la dirección.
 
-**Sesión del personal en una cookie `httpOnly`.** El JavaScript de la página no puede leerla. El login y la creación de pedidos tienen límite de intentos, y cada ruta de la API revisa el rol.
+**Sesión del personal en una cookie `httpOnly`.** El JavaScript de la página no puede leerla. El login y la creación de pedidos tienen límite de intentos, y cada ruta de la API revisa el rol. Al borrar a alguien o cambiarle la contraseña, sus sesiones dejan de servir en el momento, no cuando vencen.
+
+**Las fotos se achican antes de subirlas.** El navegador las pasa a WebP de hasta 1200 píxeles, y de paso se pierde la ubicación que guardan los celulares. La API mira los primeros bytes para confirmar que es una imagen. Se guardan en MongoDB porque son pocas y livianas, y así no hace falta un disco aparte.
 
 **Los QR llevan un código aleatorio**, no el número de mesa: no se puede adivinar el de otra. Si uno se filtra, el panel lo cambia. Las mesas de la demo son la excepción: usan códigos fijos (`demo-mesa-01`) para poder enlazarlas desde acá.
 
@@ -121,14 +125,17 @@ La web queda en <http://localhost:5173> y la API en el puerto 4000. No hace falt
 
 Los tests no necesitan Docker ni tocan la base de desarrollo: usan un MongoDB en memoria.
 
-## Antes de publicarla
+## Publicar la demo
 
-- Definí `JWT_SECRET`, `DEMO_ADMIN_PASSWORD` y `DEMO_KITCHEN_PASSWORD` en un archivo `.env`. Las contraseñas de la demo son públicas, y solo se aplican al cargar una base vacía.
+[docs/DEPLOY.md](docs/DEPLOY.md) explica cómo publicarla en Render con MongoDB Atlas. Usa un modo demo: se entra con un botón, los datos se restablecen cada hora y no se pueden subir fotos ni enlaces externos.
+
+## Usarla en un local de verdad
+
+- Definí `JWT_SECRET`, `DEMO_ADMIN_PASSWORD` y `DEMO_KITCHEN_PASSWORD` en un archivo `.env`. Las contraseñas de la demo son públicas, y solo se aplican al cargar una base vacía. Después, creá tu usuario en **Personal** y borrá los de la demo.
 - Ponela detrás de HTTPS y usá `COOKIE_SECURE=true`. Además, los navegadores solo permiten instalar la app con HTTPS o en `localhost`.
 
 ## Límites conocidos
 
 - **Una sola instancia de la API.** Los eventos en vivo se reparten en memoria. Para tener varias haría falta un intermediario, como Redis.
 - **Un solo local** por instalación.
-- **Las fotos de la carta son direcciones web.** Todavía no se pueden subir archivos.
-- **Los usuarios del personal se crean con los datos de ejemplo.** El panel no los gestiona.
+- **Sin recuperación de contraseña por email**, porque no hay integraciones externas. Una persona con rol de administración puede poner una nueva desde el panel.
