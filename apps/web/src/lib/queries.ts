@@ -50,6 +50,7 @@ export const queryKeys = {
   adminMenu: ['admin', 'menu'] as const,
   adminTables: ['admin', 'tables'] as const,
   adminSettings: ['admin', 'settings'] as const,
+  adminUsers: ['admin', 'users'] as const,
   adminOrders: ['admin', 'orders'] as const,
 };
 

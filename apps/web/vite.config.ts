@@ -38,6 +38,16 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
+            // Fotos subidas desde el panel: cada dirección tiene siempre el mismo contenido.
+            urlPattern: ({ url }) => url.pathname.startsWith('/api/public/images/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fotos',
+              expiration: { maxEntries: 150 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
             // Solo lo público y que cambia poco. Pedidos, sesión y panel nunca se guardan.
             urlPattern: ({ url }) => /^\/api\/public\/(settings|menu|tables\/)/.test(url.pathname),
             handler: 'NetworkFirst',

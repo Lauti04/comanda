@@ -77,6 +77,12 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                path: 'staff',
+                lazy: async () => ({
+                  Component: (await import('../features/admin/staff-page')).StaffPage,
+                }),
+              },
+              {
                 path: 'settings',
                 lazy: async () => ({
                   Component: (await import('../features/admin/settings-page')).SettingsPage,

@@ -34,6 +34,19 @@ export function useLogin() {
   });
 }
 
+/** Entrada a la demo pública: se elige un rol, sin contraseña. */
+export function useDemoLogin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (role: UserRole) =>
+      apiFetch<{ user: SessionUser }>('/api/auth/demo', {
+        method: 'POST',
+        body: JSON.stringify({ role }),
+      }),
+    onSuccess: ({ user }) => queryClient.setQueryData(queryKeys.session, user),
+  });
+}
+
 export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({

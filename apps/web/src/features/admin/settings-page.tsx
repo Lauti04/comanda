@@ -1,14 +1,16 @@
 import { LOCALES, SERVICE_TYPES, settingsInputSchema, type SettingsInput } from '@comanda/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleCheck } from 'lucide-react';
-import { useForm, useWatch, type Resolver } from 'react-hook-form';
+import { Controller, useForm, useWatch, type Resolver } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { contrastText } from '../../app/theme';
+import { useAppSettings } from '../../app/use-app-settings';
 import { Button } from '../../components/ui/button';
 import { Checkbox, SelectField, TextField } from '../../components/ui/form';
 import { FullPageError, FullPageLoader } from '../../components/ui/full-page-state';
 import { useAdminSettings, useSettingsMutation } from './admin-api';
 import { AdminError } from './admin-error';
+import { ImageField } from './image-field';
 
 const schemaResolver = zodResolver(settingsInputSchema);
 
@@ -38,6 +40,7 @@ export function SettingsPage() {
 
 function SettingsForm({ settings }: { settings: SettingsInput }) {
   const { t } = useTranslation();
+  const demo = Boolean(useAppSettings().demo);
   const mutation = useSettingsMutation();
   const { register, control, handleSubmit, formState, reset } = useForm<SettingsInput>({
     resolver,
@@ -96,6 +99,7 @@ function SettingsForm({ settings }: { settings: SettingsInput }) {
           label={`${t('admin.settings.review')} · ${t('admin.optional')}`}
           hint={t('admin.settings.reviewHint')}
           error={errors.reviewUrl && invalid}
+          readOnly={demo}
           {...register('reviewUrl')}
         />
       </Section>
@@ -106,10 +110,17 @@ function SettingsForm({ settings }: { settings: SettingsInput }) {
           error={errors.venueName && invalid}
           {...register('venueName')}
         />
-        <TextField
-          label={`${t('admin.settings.logo')} · ${t('admin.optional')}`}
-          error={errors.logoUrl && invalid}
-          {...register('logoUrl')}
+        <Controller
+          control={control}
+          name="logoUrl"
+          render={({ field }) => (
+            <ImageField
+              label={`${t('admin.settings.logo')} · ${t('admin.optional')}`}
+              error={errors.logoUrl && invalid}
+              value={field.value ?? ''}
+              onChange={field.onChange}
+            />
+          )}
         />
         <div className="flex flex-wrap items-end gap-4">
           <TextField

@@ -28,6 +28,7 @@ import { FullPageError, FullPageLoader } from '../../components/ui/full-page-sta
 import { useLocale } from '../../i18n';
 import { useAdminMenu, useMenuMutation } from './admin-api';
 import { AdminError } from './admin-error';
+import { ImageField } from './image-field';
 import { LocalizedField } from './localized-field';
 
 type ProductForm = z.input<typeof productInputSchema>;
@@ -193,11 +194,18 @@ function ProductEditor({
             ))}
           </SelectField>
         </div>
-        <TextField
-          label={`${t('admin.product.image')} · ${t('admin.optional')}`}
-          hint={t('admin.product.imageHint')}
-          error={errors.imageUrl && invalid}
-          {...register('imageUrl')}
+        <Controller
+          control={control}
+          name="imageUrl"
+          render={({ field }) => (
+            <ImageField
+              label={`${t('admin.product.image')} · ${t('admin.optional')}`}
+              hint={t('admin.product.imageHint')}
+              error={errors.imageUrl && invalid}
+              value={field.value ?? ''}
+              onChange={field.onChange}
+            />
+          )}
         />
         <Checkbox label={t('admin.product.available')} {...register('available')} />
       </Card>

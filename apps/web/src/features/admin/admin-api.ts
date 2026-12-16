@@ -2,6 +2,7 @@ import type {
   AdminMenuResponse,
   AdminOrdersResponse,
   AdminTable,
+  SessionUser,
   SettingsInput,
 } from '@comanda/shared';
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
@@ -26,6 +27,13 @@ export function useAdminSettings() {
   return useQuery({
     queryKey: queryKeys.adminSettings,
     queryFn: () => apiFetch<SettingsInput>('/api/admin/settings'),
+  });
+}
+
+export function useAdminUsers() {
+  return useQuery({
+    queryKey: queryKeys.adminUsers,
+    queryFn: () => apiFetch<SessionUser[]>('/api/admin/users'),
   });
 }
 
@@ -60,5 +68,6 @@ function useAdminMutation(invalidates: readonly QueryKey[]) {
 
 export const useMenuMutation = () => useAdminMutation([queryKeys.adminMenu, queryKeys.menu]);
 export const useTableMutation = () => useAdminMutation([queryKeys.adminTables, ['table']]);
+export const useUserMutation = () => useAdminMutation([queryKeys.adminUsers]);
 export const useSettingsMutation = () =>
   useAdminMutation([queryKeys.adminSettings, queryKeys.settings]);

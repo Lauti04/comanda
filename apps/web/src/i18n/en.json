@@ -40,7 +40,6 @@
         "description": "Menu, tables with QR codes, orders and venue settings."
       }
     },
-    "credentials": "Demo users",
     "footer": "Built with React, Node.js, MongoDB and Zod."
   },
   "notFound": {
@@ -159,7 +158,13 @@
     "invalidCredentials": "Wrong email or password.",
     "tooManyAttempts": "Too many attempts. Please try again in a few minutes.",
     "forbiddenTitle": "You don't have access to this screen",
-    "forbiddenText": "Your user doesn't have permission. Sign in with another account."
+    "forbiddenText": "Your user doesn't have permission. Sign in with another account.",
+    "demoTitle": "Enter the demo",
+    "demoText": "No username or password needed. Choose what to see:",
+    "demoRoles": {
+      "admin": "Admin",
+      "kitchen": "Kitchen"
+    }
   },
   "kitchen": {
     "title": "Kitchen",
@@ -233,6 +238,7 @@
       "orders": "Orders",
       "menu": "Menu",
       "tables": "Tables",
+      "staff": "Staff",
       "settings": "Settings",
       "kitchen": "Go to kitchen"
     },
@@ -253,7 +259,11 @@
     "active": "Active",
     "errors": {
       "CATEGORY_NOT_EMPTY": "This category has products. Move or delete them first.",
-      "TABLE_NUMBER_TAKEN": "There is already a table with that number."
+      "TABLE_NUMBER_TAKEN": "There is already a table with that number.",
+      "EMAIL_TAKEN": "There is already a user with that email.",
+      "UNSUPPORTED_IMAGE": "The file couldn't be read. Try a JPG, PNG or WebP photo.",
+      "TOO_LARGE": "The image is too large.",
+      "DEMO_LOCKED": "This is turned off in the public demo."
     },
     "orders": {
       "date": "Day",
@@ -290,8 +300,8 @@
       "category": "Category",
       "description": "Description",
       "price": "Price",
-      "image": "Image (URL)",
-      "imageHint": "An https:// address or a path in the app, e.g. /images/menu/water.svg",
+      "image": "Image address",
+      "imageHint": "Filled in when you upload a photo. You can also paste an https:// address.",
       "available": "Available to order",
       "tags": "Tags",
       "allergens": "Allergens",
@@ -328,7 +338,7 @@
     "settings": {
       "brand": "Brand",
       "venueName": "Venue name",
-      "logo": "Logo (URL)",
+      "logo": "Logo address",
       "color": "Main colour",
       "preview": "This is how buttons look",
       "regional": "Region",
@@ -345,6 +355,30 @@
       "idle": "Seconds without use before the kiosk restarts",
       "warning": "Warning seconds before restarting",
       "late": "Minutes before an order is marked as late"
+    },
+    "demoNotice": "This is the public demo: try anything you like. Data resets every {{minutes}} minutes.",
+    "image": {
+      "choose": "Choose an image",
+      "upload": "Upload photo",
+      "uploading": "Uploading…",
+      "remove": "Remove",
+      "demo": "You can't upload photos or use external links in the public demo."
+    },
+    "staff": {
+      "add": "Add user",
+      "edit": "Edit user",
+      "hint": "Who can open the admin panel or the kitchen.",
+      "demo": "Users can't be changed in the public demo.",
+      "you": "you",
+      "role": "Role",
+      "roles": {
+        "admin": "Admin: full access",
+        "kitchen": "Kitchen: orders only"
+      },
+      "passwordHint": "At least 10 characters.",
+      "newPassword": "New password",
+      "newPasswordHint": "Leave it empty to keep the current one. Changing it signs the user out everywhere.",
+      "deleteText": "They lose access immediately."
     }
   }
 }

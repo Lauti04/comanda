@@ -40,7 +40,6 @@
         "description": "Carta, mesas con QR, pedidos y ajustes del local."
       }
     },
-    "credentials": "Usuarios de la demo",
     "footer": "Hecho con React, Node.js, MongoDB y Zod."
   },
   "notFound": {
@@ -159,7 +158,13 @@
     "invalidCredentials": "Email o contraseña incorrectos.",
     "tooManyAttempts": "Demasiados intentos. Probá de nuevo en unos minutos.",
     "forbiddenTitle": "No tenés acceso a esta pantalla",
-    "forbiddenText": "Tu usuario no tiene permiso. Entrá con otra cuenta."
+    "forbiddenText": "Tu usuario no tiene permiso. Entrá con otra cuenta.",
+    "demoTitle": "Entrá a la demo",
+    "demoText": "Sin usuario ni contraseña. Elegí qué querés ver:",
+    "demoRoles": {
+      "admin": "Administración",
+      "kitchen": "Cocina"
+    }
   },
   "kitchen": {
     "title": "Cocina",
@@ -233,6 +238,7 @@
       "orders": "Pedidos",
       "menu": "Carta",
       "tables": "Mesas",
+      "staff": "Personal",
       "settings": "Ajustes",
       "kitchen": "Ir a cocina"
     },
@@ -253,7 +259,11 @@
     "active": "Activa",
     "errors": {
       "CATEGORY_NOT_EMPTY": "La categoría tiene productos. Primero movelos o borralos.",
-      "TABLE_NUMBER_TAKEN": "Ya hay una mesa con ese número."
+      "TABLE_NUMBER_TAKEN": "Ya hay una mesa con ese número.",
+      "EMAIL_TAKEN": "Ya hay un usuario con ese email.",
+      "UNSUPPORTED_IMAGE": "No se pudo leer el archivo. Probá con una foto JPG, PNG o WebP.",
+      "TOO_LARGE": "La imagen es demasiado grande.",
+      "DEMO_LOCKED": "Esto está desactivado en la demo pública."
     },
     "orders": {
       "date": "Día",
@@ -290,8 +300,8 @@
       "category": "Categoría",
       "description": "Descripción",
       "price": "Precio",
-      "image": "Imagen (URL)",
-      "imageHint": "Una dirección https:// o una ruta de la app, por ejemplo /images/menu/water.svg",
+      "image": "Dirección de la imagen",
+      "imageHint": "Se completa sola al subir una foto. También podés pegar una dirección https://.",
       "available": "Disponible para pedir",
       "tags": "Etiquetas",
       "allergens": "Alérgenos",
@@ -328,7 +338,7 @@
     "settings": {
       "brand": "Marca",
       "venueName": "Nombre del local",
-      "logo": "Logo (URL)",
+      "logo": "Dirección del logo",
       "color": "Color principal",
       "preview": "Así se ven los botones",
       "regional": "Región",
@@ -345,6 +355,30 @@
       "idle": "Segundos sin uso hasta reiniciar el tótem",
       "warning": "Segundos de aviso antes de reiniciar",
       "late": "Minutos para marcar un pedido como demorado"
+    },
+    "demoNotice": "Estás en la demo pública: probá lo que quieras. Los datos se restablecen cada {{minutes}} minutos.",
+    "image": {
+      "choose": "Elegir una imagen",
+      "upload": "Subir foto",
+      "uploading": "Subiendo…",
+      "remove": "Quitar",
+      "demo": "En la demo pública no se pueden subir fotos ni usar enlaces externos."
+    },
+    "staff": {
+      "add": "Agregar usuario",
+      "edit": "Editar usuario",
+      "hint": "Quién puede entrar al panel o a la cocina.",
+      "demo": "En la demo pública los usuarios no se pueden cambiar.",
+      "you": "vos",
+      "role": "Rol",
+      "roles": {
+        "admin": "Administración: acceso completo",
+        "kitchen": "Cocina: solo los pedidos"
+      },
+      "passwordHint": "Al menos 10 caracteres.",
+      "newPassword": "Contraseña nueva",
+      "newPasswordHint": "Dejala vacía para no cambiarla. Si la cambiás, se cierran sus sesiones abiertas.",
+      "deleteText": "Deja de tener acceso en el momento."
     }
   }
 }

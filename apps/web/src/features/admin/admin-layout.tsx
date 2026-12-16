@@ -1,4 +1,13 @@
-import { ChefHat, LogOut, QrCode, ReceiptText, Settings, UtensilsCrossed } from 'lucide-react';
+import {
+  ChefHat,
+  Info,
+  LogOut,
+  QrCode,
+  ReceiptText,
+  Settings,
+  Users,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router';
 import { useAppSettings } from '../../app/use-app-settings';
@@ -11,6 +20,7 @@ const SECTIONS = [
   { to: '/admin', key: 'orders', icon: ReceiptText, end: true },
   { to: '/admin/menu', key: 'menu', icon: UtensilsCrossed, end: false },
   { to: '/admin/tables', key: 'tables', icon: QrCode, end: false },
+  { to: '/admin/staff', key: 'staff', icon: Users, end: false },
   { to: '/admin/settings', key: 'settings', icon: Settings, end: false },
 ] as const;
 
@@ -47,7 +57,7 @@ export function AdminLayout() {
           </div>
         </div>
         <nav aria-label={t('admin.title')} className="px-2 pb-2 lg:flex-1 lg:px-3">
-          <ul className="grid grid-cols-4 gap-1 lg:grid-cols-1">
+          <ul className="grid grid-cols-5 gap-1 lg:grid-cols-1">
             {SECTIONS.map(({ to, key, icon: Icon, end }) => (
               <li key={key}>
                 <NavLink
@@ -55,7 +65,7 @@ export function AdminLayout() {
                   end={end}
                   className={({ isActive }) =>
                     cn(
-                      'flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 text-xs font-semibold sm:flex-row sm:gap-3 sm:text-base lg:justify-start lg:px-3',
+                      'flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold sm:flex-row sm:gap-2 sm:text-base lg:justify-start lg:px-3',
                       isActive
                         ? 'bg-brand-soft text-brand-ink'
                         : 'text-stone-700 hover:bg-stone-100',
@@ -86,6 +96,12 @@ export function AdminLayout() {
         </div>
       </header>
       <main className="mx-auto w-full max-w-5xl p-4 pb-24 sm:p-6 lg:p-8 print:max-w-none print:p-0">
+        {settings.demo && (
+          <p className="mb-6 flex items-start gap-2 rounded-2xl bg-amber-50 p-4 text-amber-950 ring-1 ring-amber-200 print:hidden">
+            <Info aria-hidden className="mt-0.5 size-5 shrink-0" />
+            {t('admin.demoNotice', { minutes: settings.demo.resetMinutes })}
+          </p>
+        )}
         <Outlet />
       </main>
     </div>
