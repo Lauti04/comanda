@@ -12,8 +12,9 @@ services:
       # ¡Borra y recarga los datos cada hora! Sacalo si vas a usar la app en un local de verdad.
       - key: DEMO_MODE
         value: 'true'
+      # Cloudflare y dos proxies de Render. Cómo comprobarlo: docs/DEPLOY.md
       - key: TRUST_PROXY
-        value: '1'
+        value: '3'
       - key: JWT_SECRET
         generateValue: true
       # Cadena de conexión de MongoDB Atlas. Render la pide al crear el servicio.

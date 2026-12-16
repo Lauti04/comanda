@@ -18,7 +18,7 @@ Usá un cluster solo para la demo: **los datos se borran y se recargan cada hora
 ## 2. App (Render)
 
 1. Entrá a <https://render.com> con tu cuenta de GitHub y dale acceso a este repositorio.
-2. Elegí **New → Blueprint** y seleccioná el repositorio. Render lee `render.yaml`.
+2. Elegí **New → Blueprint** y seleccioná el repositorio. Dejá **Blueprint Path** vacío: Render lee `render.yaml`.
 3. Cuando pida `MONGODB_URI`, pegá la cadena del paso anterior. La clave de las sesiones se genera sola.
 4. Esperá a que termine y abrí la dirección `https://….onrender.com`.
 
@@ -29,7 +29,13 @@ Desde ahí, cada cambio en `main` se publica solo, si pasan los tests de GitHub.
 - [ ] La portada carga y el QR abre la carta en el celular.
 - [ ] En `/kitchen` y `/admin` se entra con un botón, sin contraseña.
 - [ ] Un pedido hecho desde el celular aparece al instante en la cocina.
-- [ ] Los límites de intentos distinguen a cada visitante. Si alguien ve «Demasiados intentos» sin haber hecho nada, hay que ajustar `TRUST_PROXY`, la cantidad de proxies que Render pone delante de la app.
+- [ ] Los límites de intentos distinguen a cada visitante. Este comando no crea ningún pedido y muestra un `pk` que identifica a quien llama:
+
+  ```bash
+  curl -s -o /dev/null -D - -X POST -H 'Content-Type: application/json' -d '{}' https://TU-APP.onrender.com/api/orders | grep -i ratelimit-policy
+  ```
+
+  Repetilo varias veces: el `pk` tiene que ser siempre el mismo, también si agregás `-H 'X-Forwarded-For: 9.9.9.9'`, y distinto desde otra conexión. Si no, hay que ajustar `TRUST_PROXY`, la cantidad de proxies que hay delante de la app.
 
 ## Qué cambia en modo demo
 
