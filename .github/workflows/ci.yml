@@ -35,5 +35,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: docker compose up --build --wait
-      - run: curl --fail http://localhost:8080/api/health
+      # Los mismos recorridos, pero contra los contenedores de producción.
+      - run: npm run e2e
+        env:
+          E2E_URL: http://localhost:8080
+      # La imagen única que usa la demo pública.
+      - run: docker build .
